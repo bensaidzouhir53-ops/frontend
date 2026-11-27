@@ -3,12 +3,12 @@ import ThankYouView from './ThankYouView'
 
 export const metadata: Metadata = {
   title: 'تم طلبك — بنتصل خلال 10 دقايق | نَفَس',
-  description: 'طلبك وصل. بنتصل فيك خلال 10 دقايق من 9 الصبح لين 9 الليل عشان نأكد العنوان، والشحن من 2 إلى 4 أيام عمل.',
+  description: 'طلبك وصل. بنتصل فيك خلال 10 دقايق عشان نأكد العنوان، والشحن من 2 إلى 4 أيام عمل.',
   robots: { index: false, follow: false },
 }
 
 interface ThankYouPageProps {
-  searchParams: Promise<{ order?: string; total?: string }>
+  searchParams: Promise<{ order?: string; total?: string; name?: string }>
 }
 
 export default async function ThankYouPage({ searchParams }: ThankYouPageProps) {
@@ -17,6 +17,7 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
     <ThankYouView
       fallbackOrderNumber={params.order ?? ''}
       fallbackTotal={params.total ? Number(params.total) : null}
+      fallbackName={params.name ?? ''}
     />
   )
 }

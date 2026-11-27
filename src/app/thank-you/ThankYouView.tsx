@@ -6,9 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Banknote,
   BellRing,
-  CheckCircle2,
   ChevronDown,
-  Clock3,
   Copy,
   Headset,
   MapPin,
@@ -16,12 +14,13 @@ import {
   Package,
   Phone,
   PhoneCall,
-  Sun,
+  Star,
   Truck,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
 import { PRODUCTS, getOffersForProduct } from '@/lib/products'
+import { MOLIEN_DROPS_REVIEWS } from '@/lib/productReviews'
 import { WHATSAPP_PHONE_WA, buildWhatsAppUrl } from '@/lib/contact'
 import { cn } from '@/lib/utils'
 import { trackPurchaseOnce } from '@/lib/tracking'
@@ -58,19 +57,15 @@ type StoredOrder = {
 interface ThankYouViewProps {
   fallbackOrderNumber: string
   fallbackTotal: number | null
+  fallbackName: string
 }
 
-const CALL_START_HOUR = 9
-const CALL_END_HOUR = 21
 const CALL_WINDOW_SECONDS = 10 * 60
 const CALL_ANCHOR_KEY = 'nasama_call_anchor'
 
 type ClockPart = { value: string; label: string }
 
-type CallPhase =
-  | { phase: 'countdown'; seconds: number }
-  | { phase: 'calling' }
-  | { phase: 'closed'; seconds: number; earlyMorning: boolean }
+type CallPhase = { phase: 'countdown'; seconds: number } | { phase: 'calling' }
 
 function displayPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '')
@@ -87,40 +82,6 @@ function formatSar(value: number): string {
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
-}
-
-function riyadhClock(date: Date) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Riyadh',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  })
-    .formatToParts(date)
-    .reduce<Record<string, string>>((acc, part) => {
-      if (part.type !== 'literal') acc[part.type] = part.value
-      return acc
-    }, {})
-  return {
-    hour: Number(parts.hour),
-    minute: Number(parts.minute),
-    second: Number(parts.second),
-  }
-}
-
-function isRiyadhOpen(date: Date) {
-  const { hour, minute } = riyadhClock(date)
-  const minutes = hour * 60 + minute
-  return minutes >= CALL_START_HOUR * 60 && minutes < CALL_END_HOUR * 60
-}
-
-function secondsUntilOpen(date: Date) {
-  const { hour, minute, second } = riyadhClock(date)
-  const nowSeconds = hour * 3600 + minute * 60 + second
-  const openSeconds = CALL_START_HOUR * 3600
-  if (nowSeconds < openSeconds) return openSeconds - nowSeconds
-  return 24 * 3600 - nowSeconds + openSeconds
 }
 
 function clockParts(totalSeconds: number): ClockPart[] {
@@ -141,15 +102,14 @@ function clockParts(totalSeconds: number): ClockPart[] {
   ]
 }
 
-function resolveAnchor(createdAt: string | undefined, now: Date) {
-  if (createdAt) {
-    const parsed = Date.parse(createdAt)
-    if (!Number.isNaN(parsed)) return parsed
-  }
-  if (!isRiyadhOpen(now)) return now.getTime()
+function resolveAnchor(now: Date) {
   try {
     const saved = sessionStorage.getItem(CALL_ANCHOR_KEY)
-    if (saved && !Number.isNaN(Number(saved))) return Number(saved)
+    const savedMs = saved ? Number(saved) : NaN
+    if (!Number.isNaN(savedMs)) {
+      const age = now.getTime() - savedMs
+      if (age >= 0 && age < CALL_WINDOW_SECONDS * 1000) return savedMs
+    }
     const stamp = now.getTime()
     sessionStorage.setItem(CALL_ANCHOR_KEY, String(stamp))
     return stamp
@@ -160,24 +120,14 @@ function resolveAnchor(createdAt: string | undefined, now: Date) {
 
 function getCallPhase(now: Date, anchorMs: number): CallPhase {
   const remain = Math.ceil((anchorMs + CALL_WINDOW_SECONDS * 1000 - now.getTime()) / 1000)
-  const openNow = isRiyadhOpen(now)
-  const orderedWhileOpen = isRiyadhOpen(new Date(anchorMs))
-
-  if (orderedWhileOpen && remain > 0 && (openNow || remain <= 15 * 60)) {
-    return { phase: 'countdown', seconds: remain }
-  }
-  if (openNow) return { phase: 'calling' }
-  const { hour } = riyadhClock(now)
-  return {
-    phase: 'closed',
-    seconds: secondsUntilOpen(now),
-    earlyMorning: hour < CALL_START_HOUR,
-  }
+  if (remain > 0) return { phase: 'countdown', seconds: remain }
+  return { phase: 'calling' }
 }
 
 export default function ThankYouView({
   fallbackOrderNumber,
   fallbackTotal,
+  fallbackName,
 }: ThankYouViewProps) {
   const [order, setOrder] = useState<StoredOrder | null>(null)
   const [copiedField, setCopiedField] = useState<string | null>(null)
@@ -238,20 +188,20 @@ export default function ThankYouView({
   useEffect(() => {
     const current = new Date()
     setNow(current)
-    setAnchor(resolveAnchor(order?.created_at, current))
+    setAnchor(resolveAnchor(current))
     const id = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(id)
-  }, [order?.created_at])
+  }, [])
 
   const orderNumber = order?.order_number || fallbackOrderNumber
   const orderTotal = order?.total ?? fallbackTotal ?? 0
   const subtotal = order?.subtotal ?? orderTotal
   const upsellTotal = order?.upsell_total ?? 0
   const customerFirstName = useMemo(() => {
-    const name = (order?.customer_name || '').trim()
+    const name = (order?.customer_name || fallbackName || '').trim()
     if (!name) return ''
     return name.split(/\s+/)[0]
-  }, [order?.customer_name])
+  }, [order?.customer_name, fallbackName])
   const phone = order?.phone || ''
 
   const phase = useMemo(() => {
@@ -294,19 +244,17 @@ export default function ThankYouView({
     <div className="min-h-screen bg-teal-dark pb-24 text-white" dir="rtl">
       <section className="mx-auto w-full max-w-lg px-4 pb-8 pt-6 sm:pt-8">
         <div className="mb-5 flex flex-col items-center text-center">
-          <GoldMark icon={CheckCircle2} />
-          <h1 className="mt-3">
-            <span className="block text-2xl font-extrabold text-white sm:text-3xl">كفو عليك</span>
-            <span className="mt-1 block text-[2rem] font-extrabold leading-tight text-[#F6E3B0] sm:text-5xl">
-              {customerFirstName ? `يا ${customerFirstName}` : 'حياك الله'}
-            </span>
+          <GoldMark icon={PhoneCall} />
+          <p className="mt-3 text-sm font-extrabold text-[#F6E3B0]">{callCopy.heroKicker}</p>
+          <h1 className="mt-1 max-w-sm text-[1.85rem] font-extrabold leading-tight text-white sm:text-4xl">
+            {callCopy.heroTitle}
           </h1>
-          <p className="mt-2 text-lg font-extrabold leading-snug text-white">طلبك تم، وحياك الله في نَفَس</p>
+          <p className="mt-2 max-w-sm text-base font-extrabold leading-snug text-white/90">{callCopy.heroSub}</p>
         </div>
 
         <div className="rounded-[1.4rem] border-2 border-[#E6C36A] bg-gradient-to-b from-[#FFFCF3] via-[#F8E7C2] to-[#E7C56A] p-3.5 text-charcoal shadow-[0_18px_40px_rgba(0,0,0,0.28)] sm:p-5">
           <div className="mb-3 flex items-center gap-3">
-            <GoldMark icon={phase?.phase === 'closed' ? Sun : PhoneCall} />
+            <GoldMark icon={PhoneCall} />
             <div className="min-w-0 text-start">
               <p className="text-[15px] font-extrabold leading-tight sm:text-base">{callCopy.title}</p>
               <p className="mt-0.5 text-[12px] font-bold leading-snug text-teal-dark sm:text-[13px]">
@@ -317,24 +265,30 @@ export default function ThankYouView({
 
           <div className="rounded-2xl bg-teal-dark px-3 py-4 text-center text-white shadow-sm">
             <p className="text-[12px] font-extrabold text-[#F6E3B0]">{callCopy.timerLabel}</p>
-            <div
-              className="mt-2 flex items-end justify-center gap-1"
-              aria-label={callCopy.timerLabel}
-            >
-              {parts.map((part, index) => (
-                <div key={part.label} className="flex items-end gap-1">
-                  {index > 0 && (
-                    <span className="mb-4 text-xl font-extrabold text-[#F6E3B0] sm:text-2xl">:</span>
-                  )}
-                  <div className="min-w-[3.15rem] sm:min-w-[4.5rem]">
-                    <p className="text-[2rem] font-extrabold tabular-nums leading-none text-[#F6E3B0] sm:text-5xl">
-                      {part.value}
-                    </p>
-                    <p className="mt-1 text-[11px] font-bold text-white/70">{part.label}</p>
+            {phase?.phase === 'calling' ? (
+              <p className="mt-2 text-5xl font-extrabold leading-none text-[#F6E3B0]" aria-label={callCopy.timerLabel}>
+                الحين
+              </p>
+            ) : (
+              <div
+                className="mt-2 flex items-end justify-center gap-1"
+                aria-label={callCopy.timerLabel}
+              >
+                {parts.map((part, index) => (
+                  <div key={part.label} className="flex items-end gap-1">
+                    {index > 0 && (
+                      <span className="mb-4 text-xl font-extrabold text-[#F6E3B0] sm:text-2xl">:</span>
+                    )}
+                    <div className="min-w-[3.15rem] sm:min-w-[4.5rem]">
+                      <p className="text-[2rem] font-extrabold tabular-nums leading-none text-[#F6E3B0] sm:text-5xl">
+                        {part.value}
+                      </p>
+                      <p className="mt-1 text-[11px] font-bold text-white/70">{part.label}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
             <p className="mx-auto mt-3 max-w-sm text-[13px] font-bold leading-relaxed text-white/85">
               {callCopy.timerNote}
             </p>
@@ -358,16 +312,16 @@ export default function ThankYouView({
               <Phone className="h-5 w-5 shrink-0 text-[#F6E3B0]" />
             </div>
             <p className="mt-2 text-[12px] font-bold leading-snug text-white/80">
-              لو الرقم غلط، أرسل الرقم الصحيح على واتساب قبل المكالمة.
+              هذا الرقم اللي بنتصل عليه. خلّه معك، ورد حتى لو الرقم اللي يتصل مو محفوظ.
             </p>
             <a
               href={whatsappCorrectLink}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 text-[14px] font-extrabold text-white"
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#25D366] underline decoration-2 underline-offset-4"
             >
               <MessageCircle className="h-4 w-4" />
-              صحّح الرقم واتساب
+              الرقم غلط؟ صحّحه واتساب
             </a>
           </div>
 
@@ -402,14 +356,6 @@ export default function ThankYouView({
               <p className="mt-1 text-[10px] font-bold leading-snug text-white/65">{item.body}</p>
             </article>
           ))}
-        </div>
-
-        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/25 bg-white/5 px-3 py-3">
-          <GoldMark icon={Clock3} size="sm" />
-          <p className="min-w-0 text-[13px] font-bold leading-relaxed text-white/85">
-            نشتغل من <span className="text-[#F6E3B0]">9 الصبح</span> لين{' '}
-            <span className="text-[#F6E3B0]">9 الليل</span>. داخل الدوام، التأكيد خلال 10 دقايق.
-          </p>
         </div>
 
         <section className="mt-8">
@@ -447,8 +393,8 @@ export default function ThankYouView({
             تنبيه التوصيل
           </p>
           <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-white/90">
-            الشحن من 2 إلى 4 أيام عمل بعد التأكيد. المندوب يتصل قبل لا يوصّل. استلم الطلب وتأكد منه،
-            وبعدين ادفع كاش أو شبكة. لا ترفض الشحنة — هي مجهّزة باسمك.
+            بعد التأكيد، الشحن من 2 إلى 4 أيام عمل. المندوب يتصل قبل لا يوصّل. استلم الطلب وتأكد منه،
+            وبعدين ادفع كاش أو شبكة.
           </p>
         </div>
 
@@ -574,6 +520,46 @@ export default function ThankYouView({
           </section>
         )}
 
+        <section className="mt-8">
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">ناس استلموا ودفعوا عند الباب</p>
+          <h2 className="mt-1 text-xl font-extrabold">صور حقيقية لقطرة المولين</h2>
+          <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">
+            وصلهم الطلب، شافوه، ودفعوا عند الاستلام. رد على المكالمة عشان طلبك يوصل نفس كذا.
+          </p>
+          <div className="mt-4 space-y-3">
+            {THANK_YOU_REVIEWS.map((review) => (
+              <article
+                key={review.image}
+                className="overflow-hidden rounded-2xl border border-gold/25 bg-white/[0.04]"
+              >
+                <div className="relative aspect-[4/3] bg-white/10">
+                  <Image
+                    src={review.image}
+                    alt={`صورة استلام من ${review.name}`}
+                    fill
+                    sizes="(max-width: 512px) 100vw, 480px"
+                    className="object-cover"
+                  />
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#F6E3B0] px-2.5 py-1 text-[11px] font-extrabold text-charcoal">
+                    استلم ودفع عند الباب
+                  </span>
+                </div>
+                <div className="p-3.5">
+                  <div className="mb-2 flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star key={star} className="h-3.5 w-3.5 fill-[#F6E3B0] text-[#F6E3B0]" />
+                    ))}
+                  </div>
+                  <p className="text-[13px] font-bold leading-relaxed text-white/85">&ldquo;{review.pull}&rdquo;</p>
+                  <p className="mt-2 text-[12px] font-extrabold text-[#F6E3B0]">
+                    {review.name} · {review.city}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-8 rounded-[1.4rem] border border-gold/30 bg-gradient-to-b from-white/[0.07] to-transparent p-5 text-center">
           <Headset className="mx-auto h-8 w-8 text-[#F6E3B0]" />
           <h3 className="mt-2 text-lg font-extrabold">الرقم غلط أو تبي تعدّل العنوان؟</h3>
@@ -615,38 +601,31 @@ export default function ThankYouView({
 }
 
 function getCallCopy(phase: CallPhase | null, name: string) {
-  const who = name ? `يا ${name}` : ''
-  if (!phase || phase.phase === 'countdown') {
+  const title = name ? `يا ${name}، بنتصل فيك خلال 10 دقايق` : 'بنتصل فيك خلال 10 دقايق'
+  if (phase?.phase === 'calling') {
+    const nowTitle = name ? `يا ${name}، بنتصل فيك الحين` : 'بنتصل فيك الحين'
     return {
-      title: who ? `بنتصل فيك ${who}` : 'بنتصل فيك الحين',
-      kicker: 'تأكيد الطلب خلال 10 دقايق',
-      timerLabel: 'المكالمة بعد',
-      timerNote: 'خلّ الجوال جنبك وارفع الصوت. رد حتى لو الرقم مو محفوظ.',
-      confirmNotice: 'إذا ما رديت، الطلب يتأجل وما يطلع للشحن. المكالمة دقيقة أو دقيقتين: اسمك، الحي، والكمية.',
-      sticky: 'خلّ جوالك جنبك — بنتصل خلال 10 دقايق',
-    }
-  }
-  if (phase.phase === 'calling') {
-    return {
-      title: 'المكالمة صايرة الحين',
+      heroKicker: 'طلبك تم',
+      heroTitle: nowTitle,
+      heroSub: 'الـ 10 دقايق خلّصت. المكالمة في أي لحظة، ارفع الصوت ورد.',
+      title: nowTitle,
       kicker: 'لا تسكت الرقم الغريب',
-      timerLabel: 'وقت التأكيد',
-      timerNote: 'لو ما جاتك، خلّ الجوال مفتوح. بنعيد الاتصال داخل الدوام.',
-      confirmNotice: 'رد الحين. إذا ما رديت، الطلب يتأجل وما يطلع للشحن.',
-      sticky: 'المكالمة صايرة الحين — رد حتى لو الرقم غريب',
+      timerLabel: 'وقت المكالمة',
+      timerNote: 'خلّ الجوال مفتوح. بنكلمك من رقم سعودي خلال لحظات.',
+      confirmNotice: 'رد الحين عشان نأكد اسمك والحي والكمية، وطلبك يطلع للشحن.',
+      sticky: name ? `يا ${name}، المكالمة الحين — رد` : 'المكالمة الحين — رد حتى لو الرقم غريب',
     }
   }
   return {
-    title: phase.earlyMorning ? 'لسه ما فتحنا الدوام' : 'الدوام قفل الحين',
-    kicker: phase.earlyMorning
-      ? 'الساعة 9 الصبح بنتصل خلال 10 دقايق'
-      : 'بكرة 9 الصبح بنتصل خلال 10 دقايق',
-    timerLabel: 'الدوام يفتح بعد',
-    timerNote: 'طلبك محفوظ. أول ما نفتح الساعة 9 الصبح بنتصل فيك خلال 10 دقايق.',
-    confirmNotice: 'نشتغل من 9 الصبح لين 9 الليل. خلّ الجوال قريب أول الدوام ورد على المكالمة.',
-    sticky: phase.earlyMorning
-      ? 'بنتصل 9 الصبح خلال 10 دقايق — خلّ الجوال قريب'
-      : 'طلبك محفوظ — بنتصل بكرة 9 الصبح',
+    heroKicker: 'طلبك تم',
+    heroTitle: title,
+    heroSub: 'بالضبط. خلّ الجوال جنبك، ارفع الصوت، ورد حتى لو الرقم مو محفوظ.',
+    title,
+    kicker: 'من رقم سعودي، على الجوال اللي تحت',
+    timerLabel: 'باقي على المكالمة',
+    timerNote: 'نأكد اسمك والحي والكمية في دقيقة، وبعدها طلبك يطلع للشحن.',
+    confirmNotice: 'لا تبعد الجوال. رد على الاتصال عشان الطلب يتأكد ويوصل لبابك.',
+    sticky: name ? `يا ${name}، بنتصل فيك خلال 10 دقايق` : 'بنتصل فيك خلال 10 دقايق — خلّ الجوال جنبك',
   }
 }
 
@@ -733,14 +712,57 @@ const PROCESS: { icon: LucideIcon; title: string; time: string; body: string }[]
   },
 ]
 
+const THANK_YOU_REVIEWS = [
+  {
+    image: '/images/reviews/molien/9.png',
+    pull: 'طلبت عرض العلبتين وما ندمت، الدفع عند الاستلام ريحني.',
+  },
+  {
+    image: '/images/reviews/molien/7.png',
+    pull: 'وصل سليم والتغليف محكم. الدفع عند الاستلام ريحني.',
+  },
+  {
+    image: '/images/reviews/molien/22.jpg',
+    pull: 'تغليف محترم وتوصيل سريع، أنصح فيه وبقوة.',
+  },
+  {
+    image: '/images/reviews/molien/21.png',
+    pull: 'فكيته برّه البيت، ما انكسر ولا انفتح شي. والله منتج يستاهل وما ندمت ولا ريال.',
+  },
+  {
+    image: '/images/reviews/molien/26.jpg',
+    pull: 'فكيت كيس الشحن وطلعت العلبة والزجاجة، نفس اللي طلبته من نَفَس. خدمة ممتازة.',
+  },
+  {
+    image: '/images/reviews/molien/24.jpg',
+    pull: 'صورت العلبة في يدي أول ما وصلت. الكحة اللي كانت تفضحني بالدوام خفت.',
+  },
+  {
+    image: '/images/reviews/molien/23.jpg',
+    pull: 'وصلني الطرد اليوم وفكيته على طول. من ثاني يوم صدري حسيته أخف.',
+  },
+  {
+    image: '/images/reviews/molien/20.png',
+    pull: 'وصلني الطلب وصورت العلبة في يدي. خفت الكحة كثير وصرت أتنفس براحة.',
+  },
+  {
+    image: '/images/reviews/molien/5.png',
+    pull: 'فتحت الطرد وصورتها. ما لها طعم مزعج ولا غثيان زي الأقراص.',
+  },
+].flatMap((pick) => {
+  const review = MOLIEN_DROPS_REVIEWS.find((item) => item.image === pick.image)
+  if (!review) return []
+  return [{ ...review, pull: pick.pull }]
+})
+
 const FAQS = [
   {
     q: 'متى بتتصلون؟',
-    a: 'داخل الدوام، خلال 10 دقايق من الطلب. نشتغل من 9 الصبح لين 9 الليل بتوقيت السعودية. لو طلبت بعد الدوام، بنتصل أول ما نفتح الساعة 9 الصبح.',
+    a: 'خلال 10 دقايق. خلّ الجوال جنبك وارفع الصوت، ورد حتى لو الرقم مو محفوظ.',
   },
   {
     q: 'لو ما رديت على المكالمة؟',
-    a: 'الطلب يتأجل وما يطلع للشحن. رد حتى لو الرقم مو محفوظ، المكالمة دقيقة أو دقيقتين بس.',
+    a: 'بنعيد الاتصال داخل الدوام. خلّ الجوال مفتوح وارفع الصوت عشان نأكد الطلب ويطلع للشحن. المكالمة دقيقة أو دقيقتين.',
   },
   {
     q: 'متى يوصل الطلب؟',
