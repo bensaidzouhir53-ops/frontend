@@ -14,12 +14,14 @@ import {
   Package,
   Phone,
   PhoneCall,
+  Sparkles,
   Star,
+  Sun,
   Truck,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { PRODUCTS, getOffersForProduct } from '@/lib/products'
+import { getCatalogProducts, getOffersForProduct, getProductBySlug } from '@/lib/products'
 import { MOLIEN_DROPS_REVIEWS } from '@/lib/productReviews'
 import { WHATSAPP_PHONE_WA, buildWhatsAppUrl } from '@/lib/contact'
 import { cn } from '@/lib/utils'
@@ -58,18 +60,29 @@ interface ThankYouViewProps {
   fallbackOrderNumber: string
   fallbackTotal: number | null
   fallbackName: string
+  fallbackPhone: string
 }
 
+const CALL_START_HOUR = 9
+const CALL_END_HOUR = 21
 const CALL_WINDOW_SECONDS = 10 * 60
 const CALL_ANCHOR_KEY = 'nasama_call_anchor'
 
 type ClockPart = { value: string; label: string }
-
-type CallPhase = { phase: 'countdown'; seconds: number } | { phase: 'calling' }
+type DayPart = 'open' | 'early' | 'night'
+type CallPhase =
+  | { phase: 'countdown'; seconds: number }
+  | { phase: 'calling' }
+  | { phase: 'closed'; when: 'early' | 'night' }
 
 function displayPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '')
-  if (digits.startsWith('966') && digits.length >= 12) return `0${digits.slice(3)}`
+  let local = digits
+  if (digits.startsWith('966') && digits.length >= 12) local = `0${digits.slice(3)}`
+  else if (digits.startsWith('5') && digits.length === 9) local = `0${digits}`
+  if (local.length === 10 && local.startsWith('05')) {
+    return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+  }
   return phone.trim()
 }
 
@@ -84,18 +97,38 @@ function pad(value: number) {
   return String(value).padStart(2, '0')
 }
 
+function riyadhParts(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Riyadh',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  })
+    .formatToParts(date)
+    .reduce<Record<string, string>>((acc, part) => {
+      if (part.type !== 'literal') acc[part.type] = part.value
+      return acc
+    }, {})
+  return {
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  }
+}
+
+function dayPart(date: Date): DayPart {
+  const { hour, minute } = riyadhParts(date)
+  const minutes = hour * 60 + minute
+  if (minutes >= CALL_START_HOUR * 60 && minutes < CALL_END_HOUR * 60) return 'open'
+  if (hour < CALL_START_HOUR) return 'early'
+  return 'night'
+}
+
 function clockParts(totalSeconds: number): ClockPart[] {
   const safe = Math.max(0, totalSeconds)
-  const hours = Math.floor(safe / 3600)
-  const minutes = Math.floor((safe % 3600) / 60)
+  const minutes = Math.floor(safe / 60)
   const seconds = safe % 60
-  if (hours > 0) {
-    return [
-      { value: pad(hours), label: 'ساعة' },
-      { value: pad(minutes), label: 'دقيقة' },
-      { value: pad(seconds), label: 'ثانية' },
-    ]
-  }
   return [
     { value: pad(minutes), label: 'دقيقة' },
     { value: pad(seconds), label: 'ثانية' },
@@ -103,6 +136,7 @@ function clockParts(totalSeconds: number): ClockPart[] {
 }
 
 function resolveAnchor(now: Date) {
+  if (dayPart(now) !== 'open') return now.getTime()
   try {
     const saved = sessionStorage.getItem(CALL_ANCHOR_KEY)
     const savedMs = saved ? Number(saved) : NaN
@@ -119,15 +153,30 @@ function resolveAnchor(now: Date) {
 }
 
 function getCallPhase(now: Date, anchorMs: number): CallPhase {
+  const when = dayPart(now)
+  if (when !== 'open') return { phase: 'closed', when }
   const remain = Math.ceil((anchorMs + CALL_WINDOW_SECONDS * 1000 - now.getTime()) / 1000)
   if (remain > 0) return { phase: 'countdown', seconds: remain }
   return { phase: 'calling' }
+}
+
+function itemTitle(slug: string, fallback: string) {
+  const card = getProductBySlug(slug)?.cardTitleAr
+  if (card) return card
+  const cut = fallback.split(/[؟?]/)[0]?.trim()
+  return cut || fallback
+}
+
+function fromPrice(slug: string) {
+  const offers = getOffersForProduct(slug)
+  return Math.min(...offers.map((offer) => offer.price))
 }
 
 export default function ThankYouView({
   fallbackOrderNumber,
   fallbackTotal,
   fallbackName,
+  fallbackPhone,
 }: ThankYouViewProps) {
   const [order, setOrder] = useState<StoredOrder | null>(null)
   const [copiedField, setCopiedField] = useState<string | null>(null)
@@ -202,7 +251,7 @@ export default function ThankYouView({
     if (!name) return ''
     return name.split(/\s+/)[0]
   }, [order?.customer_name, fallbackName])
-  const phone = order?.phone || ''
+  const phone = order?.phone || fallbackPhone || ''
 
   const phase = useMemo(() => {
     if (!now || anchor === null) return null
@@ -216,8 +265,8 @@ export default function ThankYouView({
     if (order?.upsell_item?.slug) set.add(order.upsell_item.slug)
     return set
   }, [itemsForDisplay, order?.upsell_item])
-  const crossSells = useMemo(
-    () => PRODUCTS.filter((product) => !cartSlugs.has(product.slug)).slice(0, 2),
+  const suggestions = useMemo(
+    () => getCatalogProducts().filter((product) => !cartSlugs.has(product.slug)).slice(0, 3),
     [cartSlugs],
   )
   const shownPhone = phone ? displayPhone(phone) : ''
@@ -237,88 +286,82 @@ export default function ThankYouView({
     })
   }
 
-  const callCopy = getCallCopy(phase, customerFirstName)
-  const parts = clockParts(phase?.phase === 'calling' ? 0 : phase?.seconds ?? CALL_WINDOW_SECONDS)
+  const callCopy = getCallCopy(phase, customerFirstName, shownPhone)
+  const parts = clockParts(phase?.phase === 'countdown' ? phase.seconds : CALL_WINDOW_SECONDS)
 
   return (
     <div className="min-h-screen bg-teal-dark pb-24 text-white" dir="rtl">
-      <section className="mx-auto w-full max-w-lg px-4 pb-8 pt-6 sm:pt-8">
+      <section className="mx-auto w-full max-w-lg px-4 pb-8 pt-5 sm:pt-8">
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#E6C36A] bg-[#F6E3B0] px-3.5 py-3 text-charcoal shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-dark text-[#F6E3B0]">
+            <BellRing className="h-4 w-4" strokeWidth={2.4} />
+          </span>
+          <p className="text-[14px] font-extrabold leading-snug">{callCopy.banner}</p>
+        </div>
+
         <div className="mb-5 flex flex-col items-center text-center">
-          <GoldMark icon={PhoneCall} />
+          <GoldMark icon={phase?.phase === 'closed' ? Sun : PhoneCall} />
           <p className="mt-3 text-sm font-extrabold text-[#F6E3B0]">{callCopy.heroKicker}</p>
           <h1 className="mt-1 max-w-sm text-[1.85rem] font-extrabold leading-tight text-white sm:text-4xl">
             {callCopy.heroTitle}
           </h1>
-          <p className="mt-2 max-w-sm text-base font-extrabold leading-snug text-white/90">{callCopy.heroSub}</p>
+          <p className="mt-2 max-w-sm text-[15px] font-extrabold leading-snug text-white/90">{callCopy.heroSub}</p>
         </div>
 
         <div className="rounded-[1.4rem] border-2 border-[#E6C36A] bg-gradient-to-b from-[#FFFCF3] via-[#F8E7C2] to-[#E7C56A] p-3.5 text-charcoal shadow-[0_18px_40px_rgba(0,0,0,0.28)] sm:p-5">
-          <div className="mb-3 flex items-center gap-3">
-            <GoldMark icon={PhoneCall} />
-            <div className="min-w-0 text-start">
-              <p className="text-[15px] font-extrabold leading-tight sm:text-base">{callCopy.title}</p>
-              <p className="mt-0.5 text-[12px] font-bold leading-snug text-teal-dark sm:text-[13px]">
-                {callCopy.kicker}
+          <p className="text-center text-[15px] font-extrabold leading-snug">{callCopy.cardLead}</p>
+
+          {phase?.phase === 'closed' ? (
+            <div className="mt-3 rounded-2xl bg-teal-dark px-3 py-5 text-center text-white">
+              <p className="text-[12px] font-extrabold text-[#F6E3B0]">موعد المكالمة</p>
+              <p className="mt-2 text-4xl font-extrabold leading-none text-[#F6E3B0]">{callCopy.closedMark}</p>
+              <p className="mx-auto mt-3 max-w-sm text-[13px] font-bold leading-relaxed text-white/85">
+                {callCopy.timerNote}
               </p>
             </div>
-          </div>
-
-          <div className="rounded-2xl bg-teal-dark px-3 py-4 text-center text-white shadow-sm">
-            <p className="text-[12px] font-extrabold text-[#F6E3B0]">{callCopy.timerLabel}</p>
-            {phase?.phase === 'calling' ? (
-              <p className="mt-2 text-5xl font-extrabold leading-none text-[#F6E3B0]" aria-label={callCopy.timerLabel}>
-                الحين
+          ) : phase?.phase === 'calling' ? (
+            <div className="mt-3 rounded-2xl bg-teal-dark px-3 py-5 text-center text-white">
+              <p className="text-[12px] font-extrabold text-[#F6E3B0]">وقت المكالمة</p>
+              <p className="mt-2 text-5xl font-extrabold leading-none text-[#F6E3B0]">الحين</p>
+              <p className="mx-auto mt-3 max-w-sm text-[13px] font-bold leading-relaxed text-white/85">
+                {callCopy.timerNote}
               </p>
-            ) : (
-              <div
-                className="mt-2 flex items-end justify-center gap-1"
-                aria-label={callCopy.timerLabel}
-              >
+            </div>
+          ) : (
+            <div className="mt-3 rounded-2xl bg-teal-dark px-3 py-4 text-center text-white">
+              <p className="text-[12px] font-extrabold text-[#F6E3B0]">باقي على المكالمة</p>
+              <div className="mt-2 flex items-end justify-center gap-1" aria-label="باقي على المكالمة">
                 {parts.map((part, index) => (
                   <div key={part.label} className="flex items-end gap-1">
-                    {index > 0 && (
-                      <span className="mb-4 text-xl font-extrabold text-[#F6E3B0] sm:text-2xl">:</span>
-                    )}
-                    <div className="min-w-[3.15rem] sm:min-w-[4.5rem]">
-                      <p className="text-[2rem] font-extrabold tabular-nums leading-none text-[#F6E3B0] sm:text-5xl">
-                        {part.value}
-                      </p>
+                    {index > 0 && <span className="mb-4 text-xl font-extrabold text-[#F6E3B0]">:</span>}
+                    <div className="min-w-[4.2rem]">
+                      <p className="text-5xl font-extrabold tabular-nums leading-none text-[#F6E3B0]">{part.value}</p>
                       <p className="mt-1 text-[11px] font-bold text-white/70">{part.label}</p>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-            <p className="mx-auto mt-3 max-w-sm text-[13px] font-bold leading-relaxed text-white/85">
-              {callCopy.timerNote}
-            </p>
-          </div>
-
-          <div className="mt-3 rounded-xl bg-white/75 px-3 py-3 ring-1 ring-[#E0C07A]">
-            <p className="flex items-start gap-2 text-[13px] font-extrabold leading-relaxed text-teal-dark">
-              <BellRing className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.25} />
-              <span>{callCopy.confirmNotice}</span>
-            </p>
-          </div>
-
-          <div className="mt-3 rounded-xl bg-teal-dark px-3 py-3 text-white">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-white/70">رقمك اللي بنتصل عليه</p>
-                <p className="truncate text-lg font-extrabold tracking-wide text-[#F6E3B0]" dir="ltr">
-                  {shownPhone || '—'}
-                </p>
-              </div>
-              <Phone className="h-5 w-5 shrink-0 text-[#F6E3B0]" />
+              <p className="mx-auto mt-3 max-w-sm text-[13px] font-bold leading-relaxed text-white/85">
+                {callCopy.timerNote}
+              </p>
             </div>
-            <p className="mt-2 text-[12px] font-bold leading-snug text-white/80">
-              هذا الرقم اللي بنتصل عليه. خلّه معك، ورد حتى لو الرقم اللي يتصل مو محفوظ.
+          )}
+
+          <div className="mt-3 rounded-2xl bg-teal-dark px-4 py-4 text-white">
+            <p className="text-[12px] font-bold text-white/70">
+              {customerFirstName ? `يا ${customerFirstName}، المكالمة بتجيك على` : 'المكالمة بتجيك على'}
+            </p>
+            <p className="mt-1 text-3xl font-extrabold tracking-wide text-[#F6E3B0]" dir="ltr">
+              {shownPhone || 'رقمك المسجّل'}
+            </p>
+            <p className="mt-2 text-[13px] font-bold leading-relaxed text-white/85">
+              بنأكد عليه عنوانك قبل الشحن. الرقم يمكن ما يكون محفوظ، هذا نحن، لا تسكت المكالمة.
             </p>
             <a
               href={whatsappCorrectLink}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#25D366] underline decoration-2 underline-offset-4"
+              className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#25D366] underline decoration-2 underline-offset-4"
             >
               <MessageCircle className="h-4 w-4" />
               الرقم غلط؟ صحّحه واتساب
@@ -359,14 +402,15 @@ export default function ThankYouView({
         </div>
 
         <section className="mt-8">
-          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">وش يصير الحين</p>
-          <h2 className="mt-1 text-xl font-extrabold">من المكالمة لين باب البيت</h2>
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">ليش ترد</p>
+          <h2 className="mt-1 text-xl font-extrabold">المكالمة تفتح الشحن</h2>
+          <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">
+            {customerFirstName ? `يا ${customerFirstName}، ` : ''}
+            المكالمة قصيرة. نأكد اسمك والحي والكمية، وبعدها طلبك يتحرك للباب.
+          </p>
           <ol className="mt-4 space-y-2.5">
             {PROCESS.map((step, index) => (
-              <li
-                key={step.title}
-                className="flex items-start gap-3 rounded-2xl border border-gold/25 bg-white/[0.04] p-3"
-              >
+              <li key={step.title} className="flex items-start gap-3 rounded-2xl border border-gold/25 bg-white/[0.04] p-3">
                 <span className="relative">
                   <GoldMark icon={step.icon} />
                   <span className="absolute -top-1 -start-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-teal text-[10px] font-extrabold text-[#F6E3B0] ring-2 ring-teal-dark">
@@ -387,88 +431,143 @@ export default function ThankYouView({
           </ol>
         </section>
 
+        <section className="mt-8">
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">بعد ما يوصلك</p>
+          <h2 className="mt-1 text-xl font-extrabold">اللي مستنيك مع الطلب</h2>
+          <div className="mt-4 space-y-2.5">
+            {RESULTS.map((item) => (
+              <article key={item.title} className="flex items-start gap-3 rounded-2xl border border-gold/25 bg-white/[0.04] p-3">
+                <GoldMark icon={item.icon} />
+                <div>
+                  <p className="text-[11px] font-extrabold text-[#F6E3B0]">{item.when}</p>
+                  <h3 className="mt-0.5 text-sm font-extrabold">{item.title}</h3>
+                  <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">{item.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-4 rounded-2xl bg-teal px-3.5 py-3.5 text-white shadow-sm ring-1 ring-white/10">
           <p className="flex items-center gap-2 text-sm font-extrabold">
             <Truck className="h-4 w-4 shrink-0 text-[#F6E3B0]" />
-            تنبيه التوصيل
+            يوم التوصيل
           </p>
           <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-white/90">
-            بعد التأكيد، الشحن من 2 إلى 4 أيام عمل. المندوب يتصل قبل لا يوصّل. استلم الطلب وتأكد منه،
-            وبعدين ادفع كاش أو شبكة.
+            المندوب يتصل قبل لا يجي. استلم الطلب وشوفه، وبعدين ادفع كاش أو شبكة. ما تدفع شي الحين، وما تحوّل لأحد.
           </p>
         </div>
 
         <section className="mt-8">
-          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">تفاصيل الطلب</p>
-          <h2 className="mt-1 text-xl font-extrabold">ملخص طلبك</h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-gold/25 bg-white/[0.04]">
-            {itemsForDisplay.length === 0 && (
-              <p className="px-4 py-6 text-center text-sm font-bold text-white/55">
-                تفاصيل المنتجات بتجيك مع مكالمة التأكيد.
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">طلبك</p>
+          <h2 className="mt-1 text-xl font-extrabold">ملخص الطلب</h2>
+          <div className="mt-4 space-y-2">
+            {itemsForDisplay.length === 0 && !order?.upsell_item && (
+              <p className="rounded-2xl border border-gold/25 bg-white/[0.04] px-4 py-4 text-[13px] font-bold leading-relaxed text-white/70">
+                القطع والكمية بنتأكدها معك بالمكالمة، قبل ما يطلع الشحن.
               </p>
             )}
             {itemsForDisplay.map((item) => (
-              <div key={item.slug} className="flex items-center gap-3 border-b border-white/10 px-3 py-3 last:border-b-0">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                  {item.image && (
-                    <Image src={item.image} alt={item.name_ar} fill sizes="56px" className="object-cover" />
-                  )}
+              <article key={item.slug} className="rounded-2xl border border-gold/25 bg-white/[0.04] p-3">
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                    {item.image && <Image src={item.image} alt="" fill sizes="64px" className="object-cover" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold leading-snug">{itemTitle(item.slug, item.name_ar)}</p>
+                    <p className="mt-1 text-[12px] font-bold text-white/55">الكمية {item.qty}</p>
+                    <p className="mt-1 text-base font-extrabold text-[#F6E3B0]">
+                      {formatSar(item.price)} <span className="text-[12px] text-white/70">ر.س</span>
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm font-extrabold">{item.name_ar}</p>
-                  <p className="mt-0.5 text-[12px] font-bold text-white/55">الكمية: {item.qty}</p>
-                </div>
-                <p className="shrink-0 text-sm font-extrabold text-[#F6E3B0]">
-                  {formatSar(item.price)} <span className="text-[11px]">ر.س</span>
-                </p>
-              </div>
+              </article>
             ))}
             {order?.upsell_item && (
-              <div className="flex items-center gap-3 border-t border-gold/30 bg-[#F6E3B0]/10 px-3 py-3">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                  {order.upsell_item.image && (
-                    <Image
-                      src={order.upsell_item.image}
-                      alt={order.upsell_item.name_ar}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  )}
+              <article className="rounded-2xl border border-gold/30 bg-[#F6E3B0]/10 p-3">
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                    {order.upsell_item.image && (
+                      <Image src={order.upsell_item.image} alt="" fill sizes="64px" className="object-cover" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-extrabold text-[#F6E3B0]">إضافة مع الطلب</p>
+                    <p className="text-sm font-extrabold leading-snug">
+                      {itemTitle(order.upsell_item.slug, order.upsell_item.name_ar)}
+                    </p>
+                    <p className="mt-1 text-base font-extrabold text-[#F6E3B0]">
+                      {formatSar(order.upsell_item.price)} <span className="text-[12px] text-white/70">ر.س</span>
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-extrabold text-[#F6E3B0]">إضافة العرض</p>
-                  <p className="line-clamp-2 text-sm font-extrabold">{order.upsell_item.name_ar}</p>
-                </div>
-                <p className="shrink-0 text-sm font-extrabold text-[#F6E3B0]">
-                  {formatSar(order.upsell_item.price)} <span className="text-[11px]">ر.س</span>
-                </p>
-              </div>
+              </article>
             )}
           </div>
 
           <div className="mt-3 rounded-2xl border border-gold/25 bg-white/[0.04] p-4">
             <SummaryRow label="المجموع" value={`${formatSar(subtotal)} ر.س`} />
-            {upsellTotal > 0 && <SummaryRow label="إضافات العرض" value={`${formatSar(upsellTotal)} ر.س`} />}
+            {upsellTotal > 0 && <SummaryRow label="الإضافة" value={`${formatSar(upsellTotal)} ر.س`} />}
             <SummaryRow label="الشحن" value="مجاني" highlight />
             <div className="my-3 h-px bg-white/10" />
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-[12px] font-bold text-white/60">تدفعه للمندوب يوم الاستلام</p>
-                <p className="mt-1 text-3xl font-extrabold text-[#F6E3B0]">
-                  {formatSar(orderTotal)} <span className="text-sm text-white/70">ر.س</span>
-                </p>
-              </div>
+            <p className="text-[12px] font-bold text-white/60">تدفعه للمندوب بعد ما تستلم</p>
+            <div className="mt-1 flex items-end justify-between gap-3">
+              <p className="text-3xl font-extrabold text-[#F6E3B0]">
+                {formatSar(orderTotal)} <span className="text-sm text-white/70">ر.س</span>
+              </p>
               <div className="rounded-2xl bg-teal px-3 py-2 text-center">
                 <Banknote className="mx-auto h-4 w-4 text-[#F6E3B0]" />
-                <p className="mt-1 text-[10px] font-extrabold leading-tight">الدفع عند الاستلام</p>
+                <p className="mt-1 text-[10px] font-extrabold leading-tight">عند الاستلام</p>
               </div>
             </div>
           </div>
         </section>
 
+        {suggestions.length > 0 && (
+          <section className="mt-8">
+            <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">قبل ما يطلع الشحن</p>
+            <h2 className="mt-1 text-xl font-extrabold">ضيفه لنفس الطلب</h2>
+            <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">
+              ينحط مع طلبك وتدفعه مع المندوب. بدون شحن زيادة.
+            </p>
+            <div className="mt-4 space-y-2.5">
+              {suggestions.map((product) => {
+                const ws = buildWhatsAppUrl(
+                  `السلام عليكم، رقم طلبي ${orderNumber}. أبي أضيف ${product.cardTitleAr} لنفس الطلب.`,
+                )
+                return (
+                  <article key={product.slug} className="rounded-2xl border border-gold/25 bg-white/[0.04] p-3">
+                    <div className="flex gap-3">
+                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                        <Image src={product.image} alt="" fill sizes="80px" className="object-cover" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-extrabold leading-snug">{product.cardTitleAr}</p>
+                        <p className="mt-1 line-clamp-2 text-[12px] font-bold leading-relaxed text-white/65">
+                          {product.shortDescAr}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+                      <span className="text-sm font-extrabold text-[#F6E3B0]">من {formatSar(fromPrice(product.slug))} ر.س</span>
+                      <a
+                        href={ws}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl bg-[#F6E3B0] px-3 py-2 text-[12px] font-extrabold text-charcoal"
+                      >
+                        ضيفه للطلب
+                      </a>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
         <section className="mt-8">
-          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">قبل لا تقفل الصفحة</p>
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">قبل المكالمة</p>
           <h2 className="mt-1 text-xl font-extrabold">أسئلة الناس تسألها</h2>
           <div className="mt-4 space-y-2">
             {FAQS.map((faq) => (
@@ -477,61 +576,15 @@ export default function ThankYouView({
           </div>
         </section>
 
-        {crossSells.length > 0 && (
-          <section className="mt-8">
-            <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">قبل الشحن</p>
-            <h2 className="mt-1 text-xl font-extrabold">تبي تضيف شي لنفس الطلب؟</h2>
-            <p className="mt-1 text-[13px] font-bold text-white/65">
-              كلّمنا واتساب ونحطه مع طلبك، بدون شحن زيادة.
-            </p>
-            <div className="mt-4 space-y-2.5">
-              {crossSells.map((product) => {
-                const ws = buildWhatsAppUrl(
-                  `السلام عليكم، رقم طلبي ${orderNumber}. أبي أضيف ${product.nameAr} لنفس الطلب.`,
-                )
-                return (
-                  <div
-                    key={product.slug}
-                    className="flex gap-3 rounded-2xl border border-gold/25 bg-white/[0.04] p-3"
-                  >
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                      <Image src={product.image} alt={product.nameAr} fill sizes="64px" className="object-cover" />
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <p className="line-clamp-2 text-sm font-extrabold">{product.nameAr}</p>
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                        <span className="text-sm font-extrabold text-[#F6E3B0]">
-                          من {getOffersForProduct(product.slug)[0].price} ر.س
-                        </span>
-                        <a
-                          href={ws}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-xl bg-[#F6E3B0] px-3 py-2 text-[12px] font-extrabold text-charcoal"
-                        >
-                          أضفه
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        )}
-
         <section className="mt-8">
           <p className="text-[11px] font-extrabold tracking-[0.16em] text-[#F6E3B0]">ناس استلموا ودفعوا عند الباب</p>
-          <h2 className="mt-1 text-xl font-extrabold">صور حقيقية لقطرة المولين</h2>
+          <h2 className="mt-1 text-xl font-extrabold">صور حقيقية بعد التوصيل</h2>
           <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">
-            وصلهم الطلب، شافوه، ودفعوا عند الاستلام. رد على المكالمة عشان طلبك يوصل نفس كذا.
+            ردّوا على المكالمة، استلموا الطلب، ودفعوا للمندوب.
           </p>
           <div className="mt-4 space-y-3">
             {THANK_YOU_REVIEWS.map((review) => (
-              <article
-                key={review.image}
-                className="overflow-hidden rounded-2xl border border-gold/25 bg-white/[0.04]"
-              >
+              <article key={review.image} className="overflow-hidden rounded-2xl border border-gold/25 bg-white/[0.04]">
                 <div className="relative aspect-[4/3] bg-white/10">
                   <Image
                     src={review.image}
@@ -564,7 +617,7 @@ export default function ThankYouView({
           <Headset className="mx-auto h-8 w-8 text-[#F6E3B0]" />
           <h3 className="mt-2 text-lg font-extrabold">الرقم غلط أو تبي تعدّل العنوان؟</h3>
           <p className="mt-1 text-[13px] font-bold leading-relaxed text-white/70">
-            راسلنا قبل مكالمة التأكيد عشان الطلب يطلع صح من أول مرة.
+            عدّله قبل المكالمة عشان الطلب يطلع صح من أول مرة.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <a
@@ -600,32 +653,53 @@ export default function ThankYouView({
   )
 }
 
-function getCallCopy(phase: CallPhase | null, name: string) {
-  const title = name ? `يا ${name}، بنتصل فيك خلال 10 دقايق` : 'بنتصل فيك خلال 10 دقايق'
-  if (phase?.phase === 'calling') {
-    const nowTitle = name ? `يا ${name}، بنتصل فيك الحين` : 'بنتصل فيك الحين'
+function isolateLtr(value: string) {
+  return `\u2066${value}\u2069`
+}
+
+function getCallCopy(phase: CallPhase | null, name: string, phone: string) {
+  const who = name ? `يا ${name}` : ''
+  const onPhone = phone ? ` على ${isolateLtr(phone)}` : ''
+  if (!phase || phase.phase === 'countdown') {
     return {
+      banner: who
+        ? `${who}، بنتصل${onPhone} خلال أقل من 10 دقايق. الرقم يمكن ما تعرفه، رد عشان نأكد عنوانك.`
+        : `بنتصل${onPhone} خلال أقل من 10 دقايق. الرقم يمكن ما تعرفه، رد عشان نأكد عنوانك.`,
       heroKicker: 'طلبك تم',
-      heroTitle: nowTitle,
-      heroSub: 'الـ 10 دقايق خلّصت. المكالمة في أي لحظة، ارفع الصوت ورد.',
-      title: nowTitle,
-      kicker: 'لا تسكت الرقم الغريب',
-      timerLabel: 'وقت المكالمة',
-      timerNote: 'خلّ الجوال مفتوح. بنكلمك من رقم سعودي خلال لحظات.',
-      confirmNotice: 'رد الحين عشان نأكد اسمك والحي والكمية، وطلبك يطلع للشحن.',
-      sticky: name ? `يا ${name}، المكالمة الحين — رد` : 'المكالمة الحين — رد حتى لو الرقم غريب',
+      heroTitle: who ? `${who}، بنتصل فيك خلال أقل من 10 دقايق` : 'بنتصل فيك خلال أقل من 10 دقايق',
+      heroSub: 'من رقم سعودي يمكن ما يكون محفوظ. رد، نأكد الحي، وبعدها طلبك يطلع للشحن.',
+      cardLead: who ? `${who}، خلّ الجوال جنبك وارفع الصوت` : 'خلّ الجوال جنبك وارفع الصوت',
+      timerNote: 'المكالمة دقيقة: اسمك، الحي، والكمية. بعدها نجهّز الطلب.',
+      closedMark: '',
+      sticky: who ? `${who}، رد خلال 10 دقايق حتى لو الرقم غريب` : 'رد خلال 10 دقايق حتى لو الرقم غريب',
     }
   }
+  if (phase.phase === 'calling') {
+    return {
+      banner: who
+        ? `${who}، المكالمة الحين${onPhone}. لا تسكت الرقم الغريب، هذا نحن.`
+        : `المكالمة الحين${onPhone}. لا تسكت الرقم الغريب، هذا نحن.`,
+      heroKicker: 'طلبك تم',
+      heroTitle: who ? `${who}، بنتصل فيك الحين` : 'بنتصل فيك الحين',
+      heroSub: 'الـ 10 دقايق خلّصت. ارفع الصوت ورد حتى لو الرقم مو محفوظ.',
+      cardLead: 'المكالمة في أي لحظة',
+      timerNote: 'خلّ الجوال مفتوح. بنأكد عنوانك ونطلع الشحن.',
+      closedMark: '',
+      sticky: who ? `${who}، المكالمة الحين — رد` : 'المكالمة الحين — رد حتى لو الرقم غريب',
+    }
+  }
+  const morning = phase.when === 'early' ? 'اليوم الصبح' : 'باكر الصبح'
   return {
-    heroKicker: 'طلبك تم',
-    heroTitle: title,
-    heroSub: 'بالضبط. خلّ الجوال جنبك، ارفع الصوت، ورد حتى لو الرقم مو محفوظ.',
-    title,
-    kicker: 'من رقم سعودي، على الجوال اللي تحت',
-    timerLabel: 'باقي على المكالمة',
-    timerNote: 'نأكد اسمك والحي والكمية في دقيقة، وبعدها طلبك يطلع للشحن.',
-    confirmNotice: 'لا تبعد الجوال. رد على الاتصال عشان الطلب يتأكد ويوصل لبابك.',
-    sticky: name ? `يا ${name}، بنتصل فيك خلال 10 دقايق` : 'بنتصل فيك خلال 10 دقايق — خلّ الجوال جنبك',
+    banner: who
+      ? `${who}، طلبك محفوظ. بتوصلك مكالمة ${morning}${onPhone} عشان نأكد عنوانك قبل الشحن.`
+      : `طلبك محفوظ. بتوصلك مكالمة ${morning}${onPhone} عشان نأكد عنوانك قبل الشحن.`,
+    heroKicker: 'طلبك محفوظ',
+    heroTitle: who ? `${who}، بتوصلك مكالمة ${morning}` : `بتوصلك مكالمة ${morning}`,
+    heroSub: 'على رقمك، من رقم يمكن ما تعرفه. رد عشان نأكد العنوان ويطلع الشحن.',
+    cardLead: 'المكالمة أول ما نبدأ الصبح',
+    timerNote: 'نكلّم من 9 الصبح لين 9 الليل. طلبك واقف لين نأكد معك.',
+    closedMark: morning,
+    sticky: who ? `${who}، مكالمة ${morning} على رقمك` : `مكالمة ${morning} على رقمك`,
   }
 }
 
@@ -641,15 +715,7 @@ function GoldMark({ icon: Icon, size = 'md' }: { icon: LucideIcon; size?: 'sm' |
   )
 }
 
-function SummaryRow({
-  label,
-  value,
-  highlight,
-}: {
-  label: string
-  value: string
-  highlight?: boolean
-}) {
+function SummaryRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <span className="text-sm font-bold text-white/65">{label}</span>
@@ -681,74 +747,68 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 const CONFIRM_ACTIONS: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: Volume2, title: 'ارفع الصوت', body: 'خلّ الجوال جنبك' },
-  { icon: Phone, title: 'رد على الاتصال', body: 'حتى لو الرقم غريب' },
+  { icon: Phone, title: 'رد على الغريب', body: 'هذا رقمنا' },
   { icon: MapPin, title: 'أكّد الحي', body: 'عشان يطلع الشحن' },
 ]
 
 const PROCESS: { icon: LucideIcon; title: string; time: string; body: string }[] = [
   {
     icon: PhoneCall,
-    title: 'تأكيد أول',
-    time: 'خلال 10 دقايق',
-    body: 'نتصل من رقم سعودي. ترد، ونأكد الاسم والحي والكمية. المكالمة قصيرة.',
+    title: 'نأكد عنوانك',
+    time: 'أقل من 10 دقايق',
+    body: 'نتصل من رقم سعودي يمكن ما تعرفه. ترد، ونأكد الاسم والحي والكمية.',
   },
   {
     icon: Package,
     title: 'نجهّز طلبك',
-    time: 'بعد التأكيد',
+    time: 'بعد المكالمة',
     body: 'أول ما تأكد، نجهّز الطلب ونسلّمه لشركة الشحن.',
   },
   {
     icon: Truck,
-    title: 'التوصيل',
-    time: '2 إلى 4 أيام عمل',
-    body: 'المندوب يتصل قبل لا يوصّل. الشحن لكل مناطق المملكة.',
+    title: 'المندوب يتصل',
+    time: '2 إلى 4 أيام',
+    body: 'يتصل قبل لا يوصّل. الشحن لكل مناطق المملكة.',
   },
   {
     icon: Banknote,
-    title: 'تدفع عند الباب',
-    time: 'يوم الاستلام',
+    title: 'تدفع بعد ما تشوف',
+    time: 'عند الباب',
     body: 'تستلم وتتأكد، بعدين تدفع كاش أو شبكة. ما تدفع شي الحين.',
   },
 ]
 
+const RESULTS: { icon: LucideIcon; when: string; title: string; body: string }[] = [
+  {
+    icon: Sparkles,
+    when: 'من أول استخدام',
+    title: 'صدر أخف',
+    body: 'بختين أو 3 قطرات، وتحس النفس أسهل والصدر أخف.',
+  },
+  {
+    icon: Sun,
+    when: 'خلال أيام',
+    title: 'الصبح أهدى',
+    body: 'البلغم يخف، والكحة اللي تفضح بالمجلس والدوام تهدى.',
+  },
+  {
+    icon: PhoneCall,
+    when: 'مع الاستمرار',
+    title: 'روتينك اليومي',
+    body: 'صباح ومساء. الناس اللي كمّلوا قالوا الفرق بان بعد ما استلموا واستمروا.',
+  },
+]
+
 const THANK_YOU_REVIEWS = [
-  {
-    image: '/images/reviews/molien/9.png',
-    pull: 'طلبت عرض العلبتين وما ندمت، الدفع عند الاستلام ريحني.',
-  },
-  {
-    image: '/images/reviews/molien/7.png',
-    pull: 'وصل سليم والتغليف محكم. الدفع عند الاستلام ريحني.',
-  },
-  {
-    image: '/images/reviews/molien/22.jpg',
-    pull: 'تغليف محترم وتوصيل سريع، أنصح فيه وبقوة.',
-  },
-  {
-    image: '/images/reviews/molien/21.png',
-    pull: 'فكيته برّه البيت، ما انكسر ولا انفتح شي. والله منتج يستاهل وما ندمت ولا ريال.',
-  },
-  {
-    image: '/images/reviews/molien/26.jpg',
-    pull: 'فكيت كيس الشحن وطلعت العلبة والزجاجة، نفس اللي طلبته من نَفَس. خدمة ممتازة.',
-  },
-  {
-    image: '/images/reviews/molien/24.jpg',
-    pull: 'صورت العلبة في يدي أول ما وصلت. الكحة اللي كانت تفضحني بالدوام خفت.',
-  },
-  {
-    image: '/images/reviews/molien/23.jpg',
-    pull: 'وصلني الطرد اليوم وفكيته على طول. من ثاني يوم صدري حسيته أخف.',
-  },
-  {
-    image: '/images/reviews/molien/20.png',
-    pull: 'وصلني الطلب وصورت العلبة في يدي. خفت الكحة كثير وصرت أتنفس براحة.',
-  },
-  {
-    image: '/images/reviews/molien/5.png',
-    pull: 'فتحت الطرد وصورتها. ما لها طعم مزعج ولا غثيان زي الأقراص.',
-  },
+  { image: '/images/reviews/molien/9.png', pull: 'طلبت عرض العلبتين وما ندمت، الدفع عند الاستلام ريحني.' },
+  { image: '/images/reviews/molien/7.png', pull: 'وصل سليم والتغليف محكم. الدفع عند الاستلام ريحني.' },
+  { image: '/images/reviews/molien/22.jpg', pull: 'تغليف محترم وتوصيل سريع، أنصح فيه وبقوة.' },
+  { image: '/images/reviews/molien/21.png', pull: 'فكيته برّه البيت، ما انكسر ولا انفتح شي. والله منتج يستاهل وما ندمت ولا ريال.' },
+  { image: '/images/reviews/molien/26.jpg', pull: 'فكيت كيس الشحن وطلعت العلبة والزجاجة، نفس اللي طلبته من نَفَس. خدمة ممتازة.' },
+  { image: '/images/reviews/molien/24.jpg', pull: 'صورت العلبة في يدي أول ما وصلت. الكحة اللي كانت تفضحني بالدوام خفت.' },
+  { image: '/images/reviews/molien/23.jpg', pull: 'وصلني الطرد اليوم وفكيته على طول. من ثاني يوم صدري حسيته أخف.' },
+  { image: '/images/reviews/molien/20.png', pull: 'وصلني الطلب وصورت العلبة في يدي. خفت الكحة كثير وصرت أتنفس براحة.' },
+  { image: '/images/reviews/molien/5.png', pull: 'فتحت الطرد وصورتها. ما لها طعم مزعج ولا غثيان زي الأقراص.' },
 ].flatMap((pick) => {
   const review = MOLIEN_DROPS_REVIEWS.find((item) => item.image === pick.image)
   if (!review) return []
@@ -758,22 +818,22 @@ const THANK_YOU_REVIEWS = [
 const FAQS = [
   {
     q: 'متى بتتصلون؟',
-    a: 'خلال 10 دقايق. خلّ الجوال جنبك وارفع الصوت، ورد حتى لو الرقم مو محفوظ.',
+    a: 'من 9 الصبح لين 9 الليل، خلال أقل من 10 دقايق. لو طلبت بعد هالوقت، المكالمة باكر الصبح على نفس رقمك.',
   },
   {
-    q: 'لو ما رديت على المكالمة؟',
-    a: 'بنعيد الاتصال داخل الدوام. خلّ الجوال مفتوح وارفع الصوت عشان نأكد الطلب ويطلع للشحن. المكالمة دقيقة أو دقيقتين.',
+    q: 'الرقم اللي بيتصل ما أعرفه؟',
+    a: 'هذا نحن. رقم سعودي يمكن ما يكون محفوظ. رد، المكالمة دقيقة عشان نأكد العنوان ويطلع الشحن.',
   },
   {
-    q: 'متى يوصل الطلب؟',
-    a: 'بعد التأكيد، الشحن ياخذ من 2 إلى 4 أيام عمل. المندوب يتصل قبل لا يجي.',
+    q: 'لو ما رديت؟',
+    a: 'بنعيد الاتصال. خلّ الجوال مفتوح، لأن الطلب ما يطلع للشحن إلا بعد ما نأكد العنوان معك.',
   },
   {
-    q: 'أدفع الحين ولا عند الاستلام؟',
-    a: 'عند الاستلام. كاش أو شبكة، بعد ما تستلم وتتأكد. لا تدفع أي مبلغ الحين، ولا تحوّل لأحد.',
+    q: 'متى يوصل، وكيف أدفع؟',
+    a: 'بعد التأكيد، من 2 إلى 4 أيام عمل. المندوب يتصل قبل لا يجي. تستلم وتتأكد، بعدين تدفع كاش أو شبكة. ما تدفع شي الحين.',
   },
   {
-    q: 'أقدر أغيّر العنوان؟',
-    a: 'إيه، قبل ما يطلع الشحن. راسلنا واتساب برقم الطلب وبنعدّله.',
+    q: 'أقدر أغيّر العنوان أو الرقم؟',
+    a: 'إيه، قبل المكالمة. راسلنا واتساب برقم الطلب والرقم أو الحي الصحيح.',
   },
 ]

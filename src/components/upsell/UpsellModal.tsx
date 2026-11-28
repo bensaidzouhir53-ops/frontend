@@ -14,6 +14,7 @@ import {
   clearPendingUpsell,
 } from '@/lib/upsell'
 import { trackPurchaseOnce } from '@/lib/tracking'
+import { buildThankYouPath } from '@/lib/thankYouPath'
 import { cn } from '@/lib/utils'
 
 export default function UpsellModal() {
@@ -111,7 +112,13 @@ export default function UpsellModal() {
   }
 
   const navigateToThankYou = (orderNumber: string, orderTotal: number) => {
-    const thankYouPath = `/thank-you?order=${encodeURIComponent(orderNumber)}&total=${orderTotal}`
+    const stored = getOrderFromSession()
+    const thankYouPath = buildThankYouPath({
+      orderNumber,
+      total: orderTotal,
+      name: stored?.customer_name,
+      phone: stored?.phone,
+    })
     if (pathname === '/thank-you') return
     router.push(thankYouPath)
   }

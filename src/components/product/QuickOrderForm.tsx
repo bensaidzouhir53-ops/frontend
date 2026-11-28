@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import type { Offer, Product } from '@/types'
 import { createOrder } from '@/lib/api'
+import { buildThankYouPath } from '@/lib/thankYouPath'
 import {
   captureAttribution,
   generateEventId,
@@ -180,7 +181,12 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
       )
       sessionStorage.removeItem('nasama_pending_upsell')
       router.push(
-        `/thank-you?order=${encodeURIComponent(response.order_number)}&total=${response.total}`,
+        buildThankYouPath({
+          orderNumber: response.order_number,
+          total: response.total,
+          name: data.name,
+          phone: normalizedPhone,
+        }),
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : 'حدث خطأ، يرجى المحاولة مجدداً'

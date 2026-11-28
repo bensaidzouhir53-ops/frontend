@@ -22,6 +22,7 @@ import {
   checkoutInitiateCheckoutFiredKey,
 } from '@/lib/tracking'
 import { cn } from '@/lib/utils'
+import { buildThankYouPath } from '@/lib/thankYouPath'
 
 const CHECKOUT_EVENT_ID_KEY = 'nasama_checkout_event_id'
 
@@ -184,7 +185,12 @@ export default function CheckoutModal() {
 
       sessionStorage.removeItem('nasama_pending_upsell')
       router.push(
-        `/thank-you?order=${encodeURIComponent(response.order_number)}&total=${response.total}`,
+        buildThankYouPath({
+          orderNumber: response.order_number,
+          total: response.total,
+          name: data.name,
+          phone: normalizedPhone,
+        }),
       )
     } catch (err) {
       const message =
