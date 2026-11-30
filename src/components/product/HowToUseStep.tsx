@@ -9,6 +9,7 @@ type HowToUseStepProps = {
   video?: string
   variant?: 'default' | 'nama'
   dark?: boolean
+  textFirst?: boolean
 }
 
 export default function HowToUseStep({
@@ -19,6 +20,7 @@ export default function HowToUseStep({
   video,
   variant = 'default',
   dark = false,
+  textFirst = false,
 }: HowToUseStepProps) {
   const isNama = variant === 'nama'
 
@@ -26,6 +28,7 @@ export default function HowToUseStep({
     <article
       className={cn(
         'group overflow-hidden text-center transition-all duration-300',
+        textFirst && 'flex flex-col',
         dark
           ? 'rounded-3xl border border-gold/20 bg-gradient-to-b from-white/[0.08] to-white/[0.02] shadow-lg shadow-black/20 hover:-translate-y-1 hover:border-gold/50'
           : isNama
@@ -36,6 +39,7 @@ export default function HowToUseStep({
       <div
         className={cn(
           'relative overflow-hidden bg-mist',
+          textFirst && 'order-2',
           isNama ? 'aspect-square' : 'aspect-[4/3] ring-1 ring-inset ring-sage/20',
         )}
       >
@@ -77,7 +81,7 @@ export default function HowToUseStep({
         </div>
       </div>
 
-      <div className="p-5 text-right sm:p-6">
+      <div className={cn('p-5 text-right sm:p-6', textFirst && 'order-1')}>
         <h3
           className={cn(
             'mb-2 text-lg font-extrabold transition-colors sm:text-xl',

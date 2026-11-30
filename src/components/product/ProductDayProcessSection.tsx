@@ -6,9 +6,10 @@ import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 interface ProductDayProcessSectionProps {
   content: DayProcessContent
   white?: boolean
+  textFirst?: boolean
 }
 
-export default function ProductDayProcessSection({ content, white = false }: ProductDayProcessSectionProps) {
+export default function ProductDayProcessSection({ content, white = false, textFirst = false }: ProductDayProcessSectionProps) {
   return (
     <section
       className={`perf-section relative overflow-hidden py-16 md:py-24 ${
@@ -54,7 +55,7 @@ export default function ProductDayProcessSection({ content, white = false }: Pro
 
         <div className="flex flex-col items-stretch gap-12 lg:flex-row lg:gap-16">
           {/* Timeline — left visually in RTL */}
-          <div className="order-2 w-full space-y-8 lg:order-1 lg:w-1/2">
+          <div className={`w-full space-y-8 lg:order-1 lg:w-1/2 ${textFirst ? 'order-1' : 'order-2'}`}>
             {content.phases.map((phase) => (
               <div key={phase.period} className="text-right">
                 <div
@@ -104,7 +105,7 @@ export default function ProductDayProcessSection({ content, white = false }: Pro
           </div>
 
           {/* Image card — right visually in RTL */}
-          <div className="order-1 w-full lg:order-2 lg:w-1/2">
+          <div className={`w-full lg:order-2 lg:w-1/2 ${textFirst ? 'order-2' : 'order-1'}`}>
             <div
               className={`relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-[2rem] lg:aspect-[4/5] lg:max-w-none ${
                 white ? 'shadow-xl' : 'border border-gold/25 shadow-2xl shadow-black/30'

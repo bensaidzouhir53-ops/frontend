@@ -7,6 +7,7 @@ interface ProductAgitationSectionProps {
   content: AgitationSectionContent
   dark?: boolean
   white?: boolean
+  textFirst?: boolean
 }
 
 function isGifPath(path: string): boolean {
@@ -35,7 +36,7 @@ function AnimatedGif({
   )
 }
 
-export default function ProductAgitationSection({ content, dark = false, white = false }: ProductAgitationSectionProps) {
+export default function ProductAgitationSection({ content, dark = false, white = false, textFirst = false }: ProductAgitationSectionProps) {
   const gifSrc = content.gif?.trim() ?? ''
   const videoSrc = content.gifVideo?.trim() ?? ''
   const hasGif = Boolean(gifSrc)
@@ -75,7 +76,7 @@ export default function ProductAgitationSection({ content, dark = false, white =
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-12 lg:flex-row">
           {/* Animated media — native img for .gif (Next/Image breaks animation) */}
-          <div className="relative order-1 w-full lg:w-1/2">
+          <div className={`relative w-full lg:w-1/2 ${textFirst ? 'order-2' : 'order-1'}`}>
             {!isPlain && (
               <div className="absolute inset-0 rounded-full bg-gold/10 opacity-60 blur-3xl" />
             )}
@@ -148,7 +149,7 @@ export default function ProductAgitationSection({ content, dark = false, white =
           </div>
 
           {/* Copy — right visually in RTL */}
-          <div className="order-2 w-full text-right lg:w-1/2">
+          <div className={`w-full text-right lg:w-1/2 ${textFirst ? 'order-1' : 'order-2'}`}>
             {content.alert?.trim() ? (
               <div
                 className={`mb-5 inline-flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-extrabold ${

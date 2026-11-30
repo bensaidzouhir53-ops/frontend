@@ -7,9 +7,10 @@ interface ProductStatsSectionProps {
   content: StatsSectionContent
   dark?: boolean
   white?: boolean
+  textFirst?: boolean
 }
 
-export default function ProductStatsSection({ content, dark = false, white = false }: ProductStatsSectionProps) {
+export default function ProductStatsSection({ content, dark = false, white = false, textFirst = false }: ProductStatsSectionProps) {
   return (
     <section
       className={cn(
@@ -33,7 +34,7 @@ export default function ProductStatsSection({ content, dark = false, white = fal
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-stretch gap-12 lg:flex-row lg:items-center lg:gap-16">
           {/* Stats — right visually in RTL */}
-          <div className="order-2 w-full text-right lg:order-1 lg:w-1/2">
+          <div className={`w-full text-right lg:order-1 lg:w-1/2 ${textFirst ? 'order-1' : 'order-2'}`}>
             <div
               className={cn(
                 'mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-wide shadow-sm backdrop-blur-sm',
@@ -115,7 +116,7 @@ export default function ProductStatsSection({ content, dark = false, white = fal
           </div>
 
           {/* Lifestyle image — left visually in RTL */}
-          <div className="order-1 w-full lg:order-2 lg:w-1/2">
+          <div className={`w-full lg:order-2 lg:w-1/2 ${textFirst ? 'order-2' : 'order-1'}`}>
             <div
               className={cn(
                 'relative mx-auto aspect-[4/5] max-w-md overflow-hidden rounded-[2rem] border bg-white shadow-2xl lg:max-w-none',

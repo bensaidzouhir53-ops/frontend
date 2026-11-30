@@ -138,7 +138,7 @@ export default function ProductPageContent({
         <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
             {/* Image */}
-            <div className="order-1 w-full lg:order-1">
+            <div className={isMolien ? 'order-2 w-full lg:order-2' : 'order-1 w-full lg:order-1'}>
               <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
                 <div
                   className="absolute inset-0 scale-150 rounded-full bg-teal/10 blur-3xl"
@@ -176,7 +176,7 @@ export default function ProductPageContent({
             </div>
 
             {/* Content */}
-            <div className="order-2 w-full text-right lg:order-2">
+            <div className={isMolien ? 'order-1 w-full text-right lg:order-1' : 'order-2 w-full text-right lg:order-2'}>
               <p className="mb-3 text-sm font-bold text-teal">
                 {isMolien
                   ? 'قطرات مرخّصة من هيئة الغذاء والدواء (SFDA)'
@@ -246,7 +246,7 @@ export default function ProductPageContent({
       <section className={`overflow-hidden py-14 md:py-24 ${leadBg('bg-white')}`}>
         <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-12 lg:flex-row">
-            <div className="order-2 w-full text-right lg:order-1 lg:w-1/2">
+            <div className={`w-full text-right lg:order-1 lg:w-1/2 ${isMolien ? 'order-1' : 'order-2'}`}>
               <div className="mb-5 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-teal-dark to-teal px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_20px_rgba(15,118,110,0.35)]">
                 <BellRing className="h-5 w-5" />
                 {sections.painAlert}
@@ -286,7 +286,7 @@ export default function ProductPageContent({
               </div>
             </div>
 
-            <div className="relative order-1 w-full lg:order-2 lg:w-1/2">
+            <div className={`relative w-full lg:order-2 lg:w-1/2 ${isMolien ? 'order-2' : 'order-1'}`}>
               <div
                 className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${leadFrame}`}
               >
@@ -331,14 +331,14 @@ export default function ProductPageContent({
       </section>
 
       {sections.agitation && (
-        <ProductAgitationSection content={sections.agitation} dark={false} white={isMolien} />
+        <ProductAgitationSection content={sections.agitation} dark={false} white={isMolien} textFirst={isMolien} />
       )}
 
       {/* ── 3. Solution / Epiphany (Image Right, Text Left) ── */}
       <section className={`py-14 md:py-24 ${leadBg('bg-surface-rose')}`}>
         <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-12 lg:flex-row">
-            <div className="order-1 w-full lg:w-1/2">
+            <div className={`w-full lg:w-1/2 ${isMolien ? 'order-2 lg:order-2' : 'order-1'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${leadFrame}`}>
                 <Image
                   src={sections.solutionImage}
@@ -350,7 +350,7 @@ export default function ProductPageContent({
               </div>
             </div>
 
-            <div className="order-2 w-full text-right lg:w-1/2 lg:text-left">
+            <div className={`w-full text-right lg:w-1/2 ${isMolien ? 'order-1 lg:order-1' : 'order-2 lg:text-left'}`}>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-5 py-2 text-sm font-bold text-teal shadow-sm lg:flex-row-reverse">
                 <Leaf className="h-4 w-4" />
                 {sections.solutionBadge}
@@ -389,7 +389,7 @@ export default function ProductPageContent({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center">
             
-            <div className="w-full lg:w-1/2 text-right order-2 lg:order-1">
+            <div className={`w-full text-right lg:order-1 lg:w-1/2 ${isMolien ? 'order-1' : 'order-2'}`}>
               <div
                 className="mb-4 inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-1.5 text-sm font-bold uppercase tracking-widest text-charcoal/50"
               >
@@ -422,7 +422,7 @@ export default function ProductPageContent({
               </div>
             </div>
 
-            <div className="order-1 w-full lg:order-2 lg:w-1/2">
+            <div className={`w-full lg:order-2 lg:w-1/2 ${isMolien ? 'order-2' : 'order-1'}`}>
               <div
                 className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-b from-slate-100 to-slate-200 lg:min-h-[420px] ${leadFrame}`}
               >
@@ -456,7 +456,7 @@ export default function ProductPageContent({
 
       {/* ── 4.1 Results / Stats (molien) ── */}
       {sections.statsSection && (
-        <ProductStatsSection content={sections.statsSection} dark={false} white={isMolien} />
+        <ProductStatsSection content={sections.statsSection} dark={false} white={isMolien} textFirst={isMolien} />
       )}
 
       {/* ── 4.5 Ingredients Section ── */}
@@ -464,7 +464,7 @@ export default function ProductPageContent({
         <section className={`relative overflow-hidden py-14 md:py-24 ${leadBg('bg-surface-rose')}`}>
           <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-center gap-12 lg:flex-row lg:gap-16">
-              <div className="order-1 w-full lg:order-2 lg:w-5/12">
+              <div className={`w-full lg:order-2 lg:w-5/12 ${isMolien ? 'order-2' : 'order-1'}`}>
                 <div
                   className={`group relative overflow-hidden rounded-[2rem] bg-white ${
                     isMolien ? 'aspect-[819/1024]' : 'aspect-[4/5]'
@@ -483,7 +483,7 @@ export default function ProductPageContent({
                 </div>
               </div>
 
-              <div className="order-2 w-full text-right lg:order-1 lg:w-7/12">
+              <div className={`w-full text-right lg:order-1 lg:w-7/12 ${isMolien ? 'order-1' : 'order-2'}`}>
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-5 py-2 text-sm font-bold text-teal shadow-sm">
                   <Leaf className="h-4 w-4" />
                   مكونات طبيعية 100%
@@ -501,7 +501,7 @@ export default function ProductPageContent({
                       key={idx}
                       className="group flex gap-4 rounded-2xl border border-warm-border bg-white p-4 shadow-sm transition-all"
                     >
-                      <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-warm-border bg-surface-rose">
+                      <div className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-warm-border bg-surface-rose ${isMolien ? 'order-2' : ''}`}>
                         <Image
                           src={ingredient.image}
                           alt={ingredient.name}
@@ -510,7 +510,7 @@ export default function ProductPageContent({
                           className="object-cover"
                         />
                       </div>
-                      <div>
+                      <div className={isMolien ? 'order-1 min-w-0 flex-1 text-right' : ''}>
                         <h3
                           className="mb-1.5 text-lg font-extrabold text-charcoal transition-colors group-hover:text-teal"
                         >
@@ -550,10 +550,10 @@ export default function ProductPageContent({
 
       {/* ── 4.6 Twenty-Eight Day Process ── */}
       {hasFullProductPage(product.slug) && (
-        <ProductDayProcessSection content={sections.dayProcess} white={isMolien} />
+        <ProductDayProcessSection content={sections.dayProcess} white={isMolien} textFirst={isMolien} />
       )}
 
-      {sections.results && <ProductResultsSection content={sections.results} />}
+      {sections.results && <ProductResultsSection content={sections.results} textFirst={isMolien} />}
 
       {/* ── 4.75 How to Use Section ── */}
       {hasFullProductPage(product.slug) && (
@@ -578,7 +578,7 @@ export default function ProductPageContent({
               }`}
             >
               {sections.howToUseSteps.map((item) => (
-                <HowToUseStep key={item.step} {...item} variant="nama" dark={false} />
+                <HowToUseStep key={item.step} {...item} variant="nama" dark={false} textFirst={isMolien} />
               ))}
             </div>
 
@@ -599,7 +599,7 @@ export default function ProductPageContent({
 
       {/* ── 4.8 Trust & Country of Origin ── */}
       {sections.trustOrigin && (
-        <ProductTrustOriginSection content={sections.trustOrigin} />
+        <ProductTrustOriginSection content={sections.trustOrigin} textFirst={isMolien} />
       )}
 
       {/* ── 4.85 Customer image reviews (molien) ── */}
@@ -633,7 +633,7 @@ export default function ProductPageContent({
               isMolien ? 'border border-gold/30' : ''
             }`}
           >
-            <div className="w-full md:w-2/3 text-right order-2 md:order-1">
+            <div className={`w-full text-right md:order-1 md:w-2/3 ${isMolien ? 'order-1' : 'order-2'}`}>
               <h2 className="text-3xl font-extrabold mb-4 text-gold">
                 أمانك خط أحمر: مطابق لمواصفات هيئة الغذاء والدواء (SFDA)
               </h2>
@@ -651,7 +651,7 @@ export default function ProductPageContent({
                 </div>
               </div>
             </div>
-            <div className="w-full md:w-1/3 flex justify-center order-1 md:order-2">
+            <div className={`flex w-full justify-center md:order-2 md:w-1/3 ${isMolien ? 'order-2' : 'order-1'}`}>
               <div className="relative w-44 md:w-56 lg:w-64">
                 <div className="absolute inset-0 bg-gold/20 blur-2xl rounded-full scale-110" aria-hidden="true" />
                 <Image

@@ -4,11 +4,12 @@ import type { TrustOriginContent } from '@/lib/productPageSections'
 
 interface ProductTrustOriginSectionProps {
   content: TrustOriginContent
+  textFirst?: boolean
 }
 
 const pointIcons = [MapPin, ShieldCheck, Award, Sparkles]
 
-export default function ProductTrustOriginSection({ content }: ProductTrustOriginSectionProps) {
+export default function ProductTrustOriginSection({ content, textFirst = false }: ProductTrustOriginSectionProps) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal py-16 md:py-24">
       <div
@@ -23,7 +24,7 @@ export default function ProductTrustOriginSection({ content }: ProductTrustOrigi
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-stretch gap-12 lg:flex-row lg:items-center lg:gap-16">
           {/* Image — left visually in RTL */}
-          <div className="order-1 w-full lg:w-1/2">
+          <div className={`w-full lg:w-1/2 ${textFirst ? 'order-2 lg:order-2' : 'order-1'}`}>
             <div className="relative mx-auto aspect-[4/5] max-w-md overflow-hidden rounded-[2rem] border-2 border-gold/30 shadow-2xl shadow-black/30 lg:max-w-none">
               <Image
                 src={content.image}
@@ -46,7 +47,7 @@ export default function ProductTrustOriginSection({ content }: ProductTrustOrigi
           </div>
 
           {/* Content — right visually in RTL */}
-          <div className="order-2 w-full text-right lg:w-1/2">
+          <div className={`w-full text-right lg:w-1/2 ${textFirst ? 'order-1 lg:order-1' : 'order-2'}`}>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-5 py-2 text-sm font-bold text-gold">
               <ShieldCheck className="h-4 w-4" />
               {content.badge}

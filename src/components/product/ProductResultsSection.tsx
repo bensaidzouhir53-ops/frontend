@@ -5,13 +5,14 @@ import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 
 interface ProductResultsSectionProps {
   content: ResultsSectionContent
+  textFirst?: boolean
 }
 
 function isGifPath(path: string): boolean {
   return path.trim().toLowerCase().endsWith('.gif')
 }
 
-export default function ProductResultsSection({ content }: ProductResultsSectionProps) {
+export default function ProductResultsSection({ content, textFirst = false }: ProductResultsSectionProps) {
   const gifSrc = content.gif?.trim() ?? ''
   const videoSrc = content.gifVideo?.trim() ?? ''
   const hasGif = Boolean(gifSrc)
@@ -45,7 +46,7 @@ export default function ProductResultsSection({ content }: ProductResultsSection
 
         <div className="flex flex-col items-stretch gap-12 lg:flex-row lg:gap-16">
           {/* GIF — left visually in RTL; native img keeps animation */}
-          <div className="order-1 w-full lg:w-1/2">
+          <div className={`w-full lg:w-1/2 ${textFirst ? 'order-2 lg:order-2' : 'order-1'}`}>
             <div className="relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-[2rem] border border-gold/25 shadow-2xl shadow-black/30 lg:max-w-none lg:aspect-[4/5]">
               {hasMedia ? (
                 <>
@@ -110,7 +111,7 @@ export default function ProductResultsSection({ content }: ProductResultsSection
           </div>
 
           {/* Results list — right visually in RTL */}
-          <div className="order-2 w-full space-y-8 lg:w-1/2">
+          <div className={`w-full space-y-8 lg:w-1/2 ${textFirst ? 'order-1 lg:order-1' : 'order-2'}`}>
             {content.phases.map((phase, index) => (
               <div key={`${phase.title}-${index}`} className="text-right">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 shadow-md">
