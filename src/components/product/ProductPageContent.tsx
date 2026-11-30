@@ -138,7 +138,7 @@ export default function ProductPageContent({
         <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
             {/* Image */}
-            <div className={isMolien ? 'order-2 w-full lg:order-2' : 'order-1 w-full lg:order-1'}>
+            <div className="order-1 w-full lg:order-1">
               <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
                 <div
                   className="absolute inset-0 scale-150 rounded-full bg-teal/10 blur-3xl"
@@ -176,7 +176,7 @@ export default function ProductPageContent({
             </div>
 
             {/* Content */}
-            <div className={isMolien ? 'order-1 w-full text-right lg:order-1' : 'order-2 w-full text-right lg:order-2'}>
+            <div className="order-2 w-full text-right lg:order-2">
               <p className="mb-3 text-sm font-bold text-teal">
                 {isMolien
                   ? 'قطرات مرخّصة من هيئة الغذاء والدواء (SFDA)'
