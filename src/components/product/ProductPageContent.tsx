@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { 
   ShieldCheck, Star, CheckCircle2, ChevronLeft, ArrowLeft, 
   Leaf, Zap, Wind, HeartPulse,
-  BellRing, Truck, HeartHandshake, CircleCheckBig, CircleX
+  BellRing, Truck, HeartHandshake, CircleCheckBig
 } from 'lucide-react'
 import type { Product } from '@/types'
 import { getDefaultOffer, getMaxOfferSavings, isMolienDropsProduct } from '@/lib/products'
@@ -24,6 +24,7 @@ import ProductReviewsGrid from '@/components/product/ProductReviewsGrid'
 import TrustBadges from '@/components/shared/TrustBadges'
 import FAQAccordion from '@/components/shared/FAQAccordion'
 import ProductViewTracker from '@/components/shared/ProductViewTracker'
+import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 import { DEFAULT_PRODUCT_REVIEWS, HERBAL_LUNG_SPRAY_REVIEWS, MOLIEN_DROPS_REVIEWS, MOLIEN_DROPS_WOMEN_REVIEWS } from '@/lib/productReviews'
 import { getProductPageSections, hasFullProductPage } from '@/lib/productPageSections'
 
@@ -44,11 +45,10 @@ export default function ProductPageContent({
   const isMolien = isMolienDropsProduct(product.slug)
   const darkSectionBg = 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
   const sectionBg = (lightBg: string) => (isMolien ? darkSectionBg : lightBg)
+  const leadBg = (lightBg: string) => (isMolien ? 'bg-white' : lightBg)
+  const leadFrame = isMolien ? 'shadow-xl' : 'border-8 border-white shadow-2xl'
   const headingText = isMolien ? 'text-white' : 'text-charcoal'
   const bodyText = isMolien ? 'text-white/75' : 'text-charcoal/70'
-  const mediaFrame = (lightFrame: string) =>
-    isMolien ? 'border border-gold/25 shadow-2xl shadow-black/30' : lightFrame
-  const glassCard = 'border border-white/10 bg-white/[0.06] backdrop-blur-sm'
   const sectionBadge = isMolien
     ? 'border-white/20 bg-white/10 text-gold'
     : 'border-teal/20 bg-teal/10 text-teal'
@@ -111,37 +111,29 @@ export default function ProductPageContent({
         : []
 
   return (
-    <main dir="rtl" className={`min-h-screen pb-24 lg:pb-0 ${isMolien ? 'bg-teal-dark' : 'bg-ivory'}`}>
+    <main dir="rtl" className={`min-h-screen pb-24 lg:pb-0 ${isMolien ? 'bg-white' : 'bg-ivory'}`}>
       <ProductViewTracker
         slug={product.slug}
         value={getDefaultOffer(product.slug).price}
       />
       {/* ── Breadcrumb ── */}
       <div
-        className={`border-b py-3 sticky top-[60px] lg:top-[72px] z-40 ${
-          isMolien ? 'bg-teal-dark border-white/10' : 'bg-white border-sage/20'
-        }`}
+        className="sticky top-[60px] z-40 border-b border-sage/20 bg-white py-3 lg:top-[72px]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav
-            className={`flex items-center gap-2 text-xs md:text-sm font-medium ${
-              isMolien ? 'text-white/70' : 'text-charcoal/60'
-            }`}
-          >
-            <Link href="/" className={`transition-colors ${isMolien ? 'hover:text-gold' : 'hover:text-teal'}`}>الرئيسية</Link>
+          <nav className="flex items-center gap-2 text-xs font-medium text-charcoal/60 md:text-sm">
+            <Link href="/" className="transition-colors hover:text-teal">الرئيسية</Link>
             <ChevronLeft className="w-3.5 h-3.5" />
-            <Link href="/products" className={`transition-colors ${isMolien ? 'hover:text-gold' : 'hover:text-teal'}`}>المنتجات</Link>
+            <Link href="/products" className="transition-colors hover:text-teal">المنتجات</Link>
             <ChevronLeft className="w-3.5 h-3.5" />
-            <span className={`font-bold line-clamp-1 max-w-[200px] ${isMolien ? 'text-gold' : 'text-teal'}`}>{product.nameAr}</span>
+            <span className="max-w-[200px] line-clamp-1 font-bold text-teal">{product.nameAr}</span>
           </nav>
         </div>
       </div>
 
       {/* ── 1. Hero Section (The Buy Box) ── */}
       <section
-        className={`relative overflow-hidden py-8 sm:py-12 lg:py-20 ${sectionBg(
-          'bg-gradient-to-br from-ivory via-surface-rose to-mist/80',
-        )}`}
+        className={`relative overflow-hidden bg-white py-8 sm:py-12 lg:py-20`}
       >
         <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
@@ -153,9 +145,9 @@ export default function ProductPageContent({
                   aria-hidden="true"
                 />
                 <div
-                  className={`relative aspect-[2/3] overflow-hidden rounded-3xl bg-surface-rose ${mediaFrame(
-                    'border border-white/40 shadow-2xl',
-                  )}`}
+                  className={`relative aspect-[2/3] overflow-hidden rounded-3xl ${
+                    isMolien ? 'bg-white shadow-xl' : 'border border-white/40 bg-surface-rose shadow-2xl'
+                  }`}
                 >
                   <Image
                     src={product.image}
@@ -171,12 +163,10 @@ export default function ProductPageContent({
                   {heroStats.map((stat) => (
                     <div
                       key={stat.label}
-                      className={`rounded-xl p-2.5 text-center shadow-sm sm:p-3 ${
-                        isMolien ? glassCard : 'border border-warm-border/70 bg-white/95 backdrop-blur'
-                      }`}
+                      className="rounded-xl border border-warm-border/70 bg-white/95 p-2.5 text-center shadow-sm backdrop-blur sm:p-3"
                     >
-                      <p className={`text-base font-extrabold ${isMolien ? 'text-gold' : 'text-teal'}`}>{stat.value}</p>
-                      <p className={`line-clamp-1 text-[10px] font-medium ${isMolien ? 'text-white/65' : 'text-charcoal/55'}`}>
+                      <p className="text-base font-extrabold text-teal">{stat.value}</p>
+                      <p className="line-clamp-1 text-[10px] font-medium text-charcoal/55">
                         {stat.label}
                       </p>
                     </div>
@@ -187,20 +177,18 @@ export default function ProductPageContent({
 
             {/* Content */}
             <div className="order-2 w-full text-right lg:order-2">
-              <p className={`mb-3 text-sm font-bold ${isMolien ? 'text-gold' : 'text-teal'}`}>
+              <p className="mb-3 text-sm font-bold text-teal">
                 {isMolien
                   ? 'قطرات مرخّصة من هيئة الغذاء والدواء (SFDA)'
                   : 'بخاخ مرخّص من هيئة الغذاء والدواء (SFDA)'}
               </p>
 
-              <h1 className={`mb-4 text-[28px] font-extrabold leading-[1.15] tracking-tight text-balance sm:text-4xl lg:text-5xl ${headingText}`}>
+              <h1 className="mb-4 text-[28px] font-extrabold leading-[1.15] tracking-tight text-balance text-charcoal sm:text-4xl lg:text-5xl">
                 {product.nameAr}
               </h1>
 
               <p
-                className={`mb-5 border-r-2 border-gold pr-4 text-base font-medium leading-relaxed sm:text-lg lg:text-xl ${
-                  isMolien ? 'text-white/85' : 'text-charcoal/85'
-                }`}
+                className="mb-5 border-r-2 border-gold pr-4 text-base font-medium leading-relaxed text-charcoal/85 sm:text-lg lg:text-xl"
               >
                 {product.descAr}
               </p>
@@ -211,15 +199,13 @@ export default function ProductPageContent({
                     <Star key={i} className="h-4 w-4 fill-yellow-500 text-yellow-500 sm:h-5 sm:w-5" />
                   ))}
                 </div>
-                <span className={`text-sm font-extrabold sm:text-base ${isMolien ? 'text-gold' : 'text-teal'}`}>4.9</span>
-                <span className={`text-sm font-bold ${isMolien ? 'text-white/65' : 'text-charcoal/60'}`}>
+                <span className="text-sm font-extrabold text-teal sm:text-base">4.9</span>
+                <span className="text-sm font-bold text-charcoal/60">
                   (أكثر من 2,700 تقييم · مؤكدة)
                 </span>
                 {getMaxOfferSavings(product.slug) > 0 && (
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
-                      isMolien ? 'bg-gold/15 text-gold' : 'bg-teal/10 text-teal-dark'
-                    }`}
+                    className="rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-extrabold text-teal-dark"
                   >
                     وفّر حتى {getMaxOfferSavings(product.slug)} ريال سعودي
                   </span>
@@ -227,7 +213,7 @@ export default function ProductPageContent({
               </div>
 
               <div className="min-w-0">
-                <OfferSelector product={product} dark={isMolien} />
+                <OfferSelector product={product} dark={false} />
               </div>
             </div>
           </div>
@@ -236,19 +222,19 @@ export default function ProductPageContent({
 
       {/* ── Dark trust bar ── */}
       <section
-        className={`text-white ${isMolien ? 'border-y border-white/10 bg-teal-dark' : 'bg-charcoal'}`}
+        className={isMolien ? 'border-y border-sage/15 bg-white text-charcoal' : 'bg-charcoal text-white'}
       >
         <div className="mx-auto grid max-w-container grid-cols-2 gap-3 px-4 py-5 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-4 lg:px-8">
           {premiumTrustBar.map((item) => {
             const Icon = item.icon
             return (
               <div key={item.title} className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold/15 ring-1 ring-gold/40 sm:h-12 sm:w-12">
-                  <Icon className="h-5 w-5 text-gold sm:h-6 sm:w-6" />
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 ${isMolien ? 'bg-teal/10 ring-1 ring-teal/20' : 'bg-gold/15 ring-1 ring-gold/40'}`}>
+                  <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${isMolien ? 'text-teal' : 'text-gold'}`} />
                 </div>
                 <div className="min-w-0 text-right">
                   <p className="text-xs font-extrabold sm:text-sm">{item.title}</p>
-                  <p className="text-[10px] text-white/60 sm:text-xs">{item.sub}</p>
+                  <p className={`text-[10px] sm:text-xs ${isMolien ? 'text-charcoal/55' : 'text-white/60'}`}>{item.sub}</p>
                 </div>
               </div>
             )
@@ -257,7 +243,7 @@ export default function ProductPageContent({
       </section>
 
       {/* ── 2. Pain Agitation Section (Text Right, Image Left) ── */}
-      <section className={`overflow-hidden py-14 md:py-24 ${sectionBg('bg-white')}`}>
+      <section className={`overflow-hidden py-14 md:py-24 ${leadBg('bg-white')}`}>
         <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-12 lg:flex-row">
             <div className="order-2 w-full text-right lg:order-1 lg:w-1/2">
@@ -265,10 +251,10 @@ export default function ProductPageContent({
                 <BellRing className="h-5 w-5" />
                 {sections.painAlert}
               </div>
-              <h2 className={`mb-6 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl ${headingText}`}>
+              <h2 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-charcoal md:text-4xl">
                 {sections.painTitle}
               </h2>
-              <p className={`mb-8 text-lg font-medium leading-relaxed ${bodyText}`}>
+              <p className="mb-8 text-lg font-medium leading-relaxed text-charcoal/70">
                 {sections.painBody}
               </p>
 
@@ -278,48 +264,18 @@ export default function ProductPageContent({
                   return (
                     <div
                       key={i}
-                      className={`overflow-hidden rounded-2xl border ${
-                        isMolien
-                          ? 'border-gold/20 bg-white/[0.04] shadow-lg shadow-black/20 backdrop-blur-sm'
-                          : 'border-warm-border'
-                      }`}
+                      className="overflow-hidden rounded-2xl border border-warm-border"
                     >
-                      <div className={`flex items-start gap-3 p-4 ${isMolien ? '' : 'bg-white'}`}>
-                        <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                            isMolien ? 'bg-red-500/15 ring-1 ring-red-400/30' : 'bg-red-100'
-                          }`}
-                        >
-                          <CircleX className={`h-5 w-5 ${isMolien ? 'text-red-300' : 'text-red-500'}`} />
-                        </div>
-                        <p
-                          className={`text-[15px] font-bold leading-relaxed ${
-                            isMolien ? 'text-white/85' : 'text-charcoal/80'
-                          }`}
-                        >
+                      <div className="flex items-start gap-3 bg-white p-4">
+                        <PremiumBullet icon={iconForPoint(item.text)} tone="danger" size="lg" />
+                        <p className="text-[15px] font-bold leading-relaxed text-charcoal/80">
                           {item.text}
                         </p>
                       </div>
                       {solution && (
-                        <div
-                          className={`flex items-start gap-3 border-t p-4 ${
-                            isMolien
-                              ? 'border-gold/20 bg-gradient-to-l from-gold/20 via-gold/10 to-transparent'
-                              : 'border-teal/10 bg-teal/5'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                              isMolien ? 'bg-gold text-charcoal shadow-md shadow-gold/30' : 'bg-teal/15'
-                            }`}
-                          >
-                            <CircleCheckBig className={`h-5 w-5 ${isMolien ? 'text-charcoal' : 'text-teal'}`} />
-                          </div>
-                          <p
-                            className={`text-[15px] font-bold leading-relaxed ${
-                              isMolien ? 'text-gold' : 'text-teal-dark'
-                            }`}
-                          >
+                        <div className="flex items-start gap-3 border-t border-teal/10 bg-teal/5 p-4">
+                          <PremiumBullet icon={iconForPoint(solution.title)} size="lg" />
+                          <p className="text-[15px] font-bold leading-relaxed text-teal-dark">
                             {solution.title}
                           </p>
                         </div>
@@ -332,9 +288,7 @@ export default function ProductPageContent({
 
             <div className="relative order-1 w-full lg:order-2 lg:w-1/2">
               <div
-                className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${mediaFrame(
-                  'border-8 border-white shadow-2xl',
-                )}`}
+                className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${leadFrame}`}
               >
                 {sections.painGif && isGifPath(sections.painGif) ? (
                   <img
@@ -377,19 +331,15 @@ export default function ProductPageContent({
       </section>
 
       {sections.agitation && (
-        <ProductAgitationSection content={sections.agitation} dark={isMolien} />
+        <ProductAgitationSection content={sections.agitation} dark={false} white={isMolien} />
       )}
 
       {/* ── 3. Solution / Epiphany (Image Right, Text Left) ── */}
-      <section className={`py-14 md:py-24 ${sectionBg('bg-surface-rose')}`}>
+      <section className={`py-14 md:py-24 ${leadBg('bg-surface-rose')}`}>
         <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-12 lg:flex-row">
             <div className="order-1 w-full lg:w-1/2">
-              <div
-                className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${mediaFrame(
-                  'border-8 border-white shadow-2xl',
-                )}`}
-              >
+              <div className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gray-100 lg:min-h-[420px] ${leadFrame}`}>
                 <Image
                   src={sections.solutionImage}
                   alt={sections.solutionImageAlt}
@@ -401,43 +351,29 @@ export default function ProductPageContent({
             </div>
 
             <div className="order-2 w-full text-right lg:w-1/2 lg:text-left">
-              <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-bold shadow-sm lg:flex-row-reverse ${sectionBadge}`}>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-5 py-2 text-sm font-bold text-teal shadow-sm lg:flex-row-reverse">
                 <Leaf className="h-4 w-4" />
                 {sections.solutionBadge}
               </div>
-              <h2 className={`mb-6 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl ${headingText}`}>
+              <h2 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-charcoal md:text-4xl">
                 {sections.solutionTitle}
               </h2>
-              <p className={`mb-8 text-lg font-medium leading-relaxed ${bodyText}`}>
+              <p className="mb-8 text-lg font-medium leading-relaxed text-charcoal/70">
                 {sections.solutionBody}
               </p>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {sections.solutionFeatures.map((feature, i) => {
-                  const { icon: FeatureIcon, color } = solutionIcons[i] ?? solutionIcons[0]
+                  const { icon: FeatureIcon } = solutionIcons[i] ?? solutionIcons[0]
                   return (
                     <div
                       key={i}
-                      className={`group flex items-center justify-between gap-3 rounded-2xl p-4 shadow-sm transition-all lg:flex-row-reverse ${
-                        isMolien
-                          ? 'border border-gold/20 bg-gradient-to-br from-white/[0.08] to-white/[0.02] hover:border-gold/50 hover:shadow-lg hover:shadow-gold/10'
-                          : 'border border-warm-border bg-white hover:border-teal/30 hover:shadow-md'
-                      }`}
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-warm-border bg-white p-4 shadow-sm transition-all hover:border-teal/30 hover:shadow-md lg:flex-row-reverse"
                     >
-                      <span
-                        className={`w-full text-right text-sm font-bold transition-colors lg:text-left ${
-                          isMolien ? 'text-white group-hover:text-gold' : 'text-charcoal group-hover:text-teal'
-                        }`}
-                      >
+                      <span className="w-full text-right text-sm font-bold text-charcoal transition-colors group-hover:text-teal lg:text-left">
                         {feature.title}
                       </span>
-                      <div
-                        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${
-                          isMolien ? 'bg-gold/15 ring-1 ring-gold/40' : 'bg-mist'
-                        }`}
-                      >
-                        <FeatureIcon className={`h-5 w-5 ${isMolien ? 'text-gold' : color}`} />
-                      </div>
+                      <PremiumBullet icon={FeatureIcon} size="lg" />
                     </div>
                   )
                 })}
@@ -448,20 +384,18 @@ export default function ProductPageContent({
       </section>
 
       {/* ── 4. Mechanism / How it works (Text Right, Image Left) ── */}
-      <section className={`py-16 md:py-24 relative overflow-hidden ${sectionBg('bg-white')}`}>
+      <section className={`relative overflow-hidden py-16 md:py-24 ${leadBg('bg-white')}`}>
         <div className="absolute left-0 top-1/4 w-96 h-96 bg-teal-light/10 rounded-full opacity-50 -translate-x-1/2" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center">
             
             <div className="w-full lg:w-1/2 text-right order-2 lg:order-1">
               <div
-                className={`inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full font-bold text-sm tracking-widest uppercase ${
-                  isMolien ? 'border border-white/20 bg-white/10 text-gold' : 'bg-gray-100 text-charcoal/50'
-                }`}
+                className="mb-4 inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-1.5 text-sm font-bold uppercase tracking-widest text-charcoal/50"
               >
                 آلية العمل
               </div>
-              <h2 className={`text-3xl md:text-4xl font-extrabold mb-10 leading-tight ${headingText}`}>
+              <h2 className="mb-10 text-3xl font-extrabold leading-tight text-charcoal md:text-4xl">
                 {sections.mechanismTitle}
               </h2>
               
@@ -477,13 +411,11 @@ export default function ProductPageContent({
                     </div>
                     <div className="text-right pt-2">
                       <h4
-                        className={`font-extrabold text-xl mb-2 transition-colors ${
-                          isMolien ? 'text-white group-hover:text-gold' : 'text-charcoal group-hover:text-teal'
-                        }`}
+                        className="mb-2 text-xl font-extrabold text-charcoal transition-colors group-hover:text-teal"
                       >
                         {item.title}
                       </h4>
-                      <p className={`leading-relaxed font-medium ${bodyText}`}>{item.desc}</p>
+                      <p className="font-medium leading-relaxed text-charcoal/70">{item.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -492,9 +424,7 @@ export default function ProductPageContent({
 
             <div className="order-1 w-full lg:order-2 lg:w-1/2">
               <div
-                className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-b from-slate-100 to-slate-200 lg:min-h-[420px] ${mediaFrame(
-                  'border-8 border-white shadow-2xl',
-                )}`}
+                className={`relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-b from-slate-100 to-slate-200 lg:min-h-[420px] ${leadFrame}`}
               >
                 {sections.mechanismVideo ? (
                   <video
@@ -526,40 +456,42 @@ export default function ProductPageContent({
 
       {/* ── 4.1 Results / Stats (molien) ── */}
       {sections.statsSection && (
-        <ProductStatsSection content={sections.statsSection} dark={isMolien} />
+        <ProductStatsSection content={sections.statsSection} dark={false} white={isMolien} />
       )}
 
       {/* ── 4.5 Ingredients Section ── */}
       {product.detailedIngredients && product.detailedIngredients.length > 0 && (
-        <section className={`relative overflow-hidden py-14 md:py-24 ${sectionBg('bg-surface-rose')}`}>
+        <section className={`relative overflow-hidden py-14 md:py-24 ${leadBg('bg-surface-rose')}`}>
           <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-center gap-12 lg:flex-row lg:gap-16">
               <div className="order-1 w-full lg:order-2 lg:w-5/12">
                 <div
-                  className={`group relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-white ${mediaFrame(
-                    'border-8 border-white shadow-2xl',
-                  )}`}
+                  className={`group relative overflow-hidden rounded-[2rem] bg-white ${
+                    isMolien ? 'aspect-[819/1024]' : 'aspect-[4/5]'
+                  } ${leadFrame}`}
                 >
                   <Image
                     src={sections.ingredientsMainImage}
                     alt={sections.ingredientsMainImageAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className={`object-cover ${isMolien ? '' : 'transition-transform duration-700 group-hover:scale-105'}`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent opacity-60" />
+                  {!isMolien && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent opacity-60" />
+                  )}
                 </div>
               </div>
 
               <div className="order-2 w-full text-right lg:order-1 lg:w-7/12">
-                <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-bold shadow-sm ${sectionBadge}`}>
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-5 py-2 text-sm font-bold text-teal shadow-sm">
                   <Leaf className="h-4 w-4" />
                   مكونات طبيعية 100%
                 </div>
-                <h2 className={`mb-4 text-3xl font-extrabold tracking-tight md:text-4xl ${headingText}`}>
+                <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-charcoal md:text-4xl">
                   سر التركيبة العشبية الفعالة
                 </h2>
-                <p className={`mb-10 text-lg font-medium leading-relaxed ${bodyText}`}>
+                <p className="mb-10 text-lg font-medium leading-relaxed text-charcoal/70">
                   جمعنا لك أقوى الأعشاب الطبيعية اللي تشتغل مع بعض عشان تنظف صدرك وترجع لك تنفسك الطبيعي والمريح.
                 </p>
 
@@ -567,17 +499,9 @@ export default function ProductPageContent({
                   {product.detailedIngredients.map((ingredient, idx) => (
                     <div
                       key={idx}
-                      className={`group flex gap-4 rounded-2xl p-4 shadow-sm transition-all ${
-                        isMolien
-                          ? 'border border-gold/20 bg-gradient-to-br from-white/[0.08] to-white/[0.02] hover:-translate-y-0.5 hover:border-gold/50 hover:shadow-lg hover:shadow-gold/10'
-                          : 'border border-warm-border bg-white'
-                      }`}
+                      className="group flex gap-4 rounded-2xl border border-warm-border bg-white p-4 shadow-sm transition-all"
                     >
-                      <div
-                        className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl ${
-                          isMolien ? 'ring-2 ring-gold/40' : 'border border-warm-border bg-surface-rose'
-                        }`}
-                      >
+                      <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-warm-border bg-surface-rose">
                         <Image
                           src={ingredient.image}
                           alt={ingredient.name}
@@ -588,13 +512,11 @@ export default function ProductPageContent({
                       </div>
                       <div>
                         <h3
-                          className={`mb-1.5 text-lg font-extrabold transition-colors ${
-                            isMolien ? 'text-gold' : 'text-charcoal group-hover:text-teal'
-                          }`}
+                          className="mb-1.5 text-lg font-extrabold text-charcoal transition-colors group-hover:text-teal"
                         >
                           {ingredient.name}
                         </h3>
-                        <p className={`text-sm font-medium leading-relaxed ${isMolien ? 'text-white/75' : 'text-charcoal/70'}`}>
+                        <p className="text-sm font-medium leading-relaxed text-charcoal/70">
                           {ingredient.desc}
                         </p>
                       </div>
@@ -613,39 +535,39 @@ export default function ProductPageContent({
           content={sections.comparisonSection}
           productTitle={product.cardTitleAr ?? product.nameAr}
           variant="after-ingredients"
-          dark
+          dark={false}
         />
       )}
 
       {/* ── 4.55 Before / After Comparison ── */}
       {sections.beforeAfterComparison && (
-        <ProductBeforeAfterSection content={sections.beforeAfterComparison} dark={isMolien} />
+        <ProductBeforeAfterSection content={sections.beforeAfterComparison} dark={false} white={isMolien} />
       )}
 
       {sections.facebookSocialProof && (
-        <ProductFacebookSocialProofSection content={sections.facebookSocialProof} dark={isMolien} />
+        <ProductFacebookSocialProofSection content={sections.facebookSocialProof} dark={false} white={isMolien} />
       )}
 
       {/* ── 4.6 Twenty-Eight Day Process ── */}
       {hasFullProductPage(product.slug) && (
-        <ProductDayProcessSection content={sections.dayProcess} />
+        <ProductDayProcessSection content={sections.dayProcess} white={isMolien} />
       )}
 
       {sections.results && <ProductResultsSection content={sections.results} />}
 
       {/* ── 4.75 How to Use Section ── */}
       {hasFullProductPage(product.slug) && (
-        <section className={`relative overflow-hidden py-14 md:py-24 ${sectionBg('bg-surface-rose')}`}>
+        <section className={`relative overflow-hidden py-14 md:py-24 ${leadBg('bg-surface-rose')}`}>
           <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
             <div className="mb-12 text-center">
-              <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-bold shadow-sm ${sectionBadge}`}>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-5 py-2 text-sm font-bold text-teal shadow-sm">
                 <CheckCircle2 className="h-4 w-4" />
                 طريقة الاستخدام
               </div>
-              <h2 className={`mb-4 text-3xl font-extrabold tracking-tight md:text-4xl ${headingText}`}>
+              <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-charcoal md:text-4xl">
                 {sections.howToUseTitle}
               </h2>
-              <p className={`mx-auto max-w-2xl text-lg font-medium ${bodyText}`}>
+              <p className="mx-auto max-w-2xl text-lg font-medium text-charcoal/70">
                 {sections.howToUseSubtitle}
               </p>
             </div>
@@ -656,7 +578,7 @@ export default function ProductPageContent({
               }`}
             >
               {sections.howToUseSteps.map((item) => (
-                <HowToUseStep key={item.step} {...item} variant="nama" dark={isMolien} />
+                <HowToUseStep key={item.step} {...item} variant="nama" dark={false} />
               ))}
             </div>
 
@@ -664,14 +586,10 @@ export default function ProductPageContent({
               {howToUseStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className={`rounded-2xl p-4 text-center shadow-sm ${
-                    isMolien
-                      ? 'border border-gold/25 bg-gradient-to-b from-gold/10 to-white/[0.03]'
-                      : 'border border-warm-border bg-white'
-                  }`}
+                  className="rounded-2xl border border-warm-border bg-white p-4 text-center shadow-sm"
                 >
-                  <p className={`text-2xl font-extrabold ${isMolien ? 'text-gold' : 'text-teal'}`}>{stat.value}</p>
-                  <p className={`text-xs font-medium ${isMolien ? 'text-white/65' : 'text-charcoal/55'}`}>{stat.label}</p>
+                  <p className="text-2xl font-extrabold text-teal">{stat.value}</p>
+                  <p className="text-xs font-medium text-charcoal/55">{stat.label}</p>
                 </div>
               ))}
             </div>

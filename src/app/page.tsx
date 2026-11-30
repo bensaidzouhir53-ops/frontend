@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import Image from 'next/image'
 import Link from 'next/link'
-import { Wind, Star, ShieldCheck, HeartPulse, CheckCircle2, ArrowLeft, PackageCheck } from 'lucide-react'
+import { Wind, Star, ShieldCheck, HeartPulse, ArrowLeft, PackageCheck, Leaf, FlaskConical } from 'lucide-react'
 import { getCatalogProducts } from '@/lib/products'
 import HomeProductCard from '@/components/home/HomeProductCard'
 import PainPointCard from '@/components/home/PainPointCard'
 import TrustBadges from '@/components/shared/TrustBadges'
+import PremiumBullet from '@/components/shared/PremiumBullet'
 import FAQAccordion from '@/components/shared/FAQAccordion'
 
 const HERO_REVIEW_AVATARS = [
@@ -189,17 +190,15 @@ export default function HomePage() {
               
               <ul className="space-y-6">
                 {[
-                  { title: 'مصدر عشبي معتمد ومختبر', desc: 'موردين موثوقين فقط، واختبارات نقاء لكل دفعة قبل التصنيع.' },
-                  { title: 'تركيز مدروس من أعشاب نقية', desc: 'جرعات محسوبة بدون مبالغة ولا كيماويات.' },
-                  { title: 'تعبئة محكمة وتوصيل آمن', desc: 'عبوات محكمة الإغلاق ونوصلها لباب بيتك في 2-4 أيام بالدفع عند الاستلام.' }
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-4 justify-end">
+                  { title: 'مصدر عشبي معتمد ومختبر', desc: 'موردين موثوقين فقط، واختبارات نقاء لكل دفعة قبل التصنيع.', icon: Leaf },
+                  { title: 'تركيز مدروس من أعشاب نقية', desc: 'جرعات محسوبة بدون مبالغة ولا كيماويات.', icon: FlaskConical },
+                  { title: 'تعبئة محكمة وتوصيل آمن', desc: 'عبوات محكمة الإغلاق ونوصلها لباب بيتك في 2-4 أيام بالدفع عند الاستلام.', icon: PackageCheck },
+                ].map((item) => (
+                  <li key={item.title} className="flex items-start gap-4">
+                    <PremiumBullet icon={item.icon} size="lg" />
                     <div className="text-right">
                       <h4 className="font-bold text-gold text-lg mb-1">{item.title}</h4>
                       <p className="text-white/60 text-sm">{item.desc}</p>
-                    </div>
-                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 className="w-6 h-6 text-gold" />
                     </div>
                   </li>
                 ))}

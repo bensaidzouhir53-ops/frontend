@@ -8,9 +8,10 @@ import type { BeforeAfterContent } from '@/lib/productPageSections'
 interface ProductBeforeAfterSectionProps {
   content: BeforeAfterContent
   dark?: boolean
+  white?: boolean
 }
 
-export default function ProductBeforeAfterSection({ content, dark = false }: ProductBeforeAfterSectionProps) {
+export default function ProductBeforeAfterSection({ content, dark = false, white = false }: ProductBeforeAfterSectionProps) {
   const [position, setPosition] = useState(50)
   const containerRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -46,7 +47,9 @@ export default function ProductBeforeAfterSection({ content, dark = false }: Pro
       className={`relative overflow-hidden py-16 md:py-24 ${
         dark
           ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-          : 'bg-gradient-to-b from-mist/40 to-ivory'
+          : white
+            ? 'bg-white'
+            : 'bg-gradient-to-b from-mist/40 to-ivory'
       }`}
     >
       <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-teal/10 opacity-60" />
@@ -72,7 +75,11 @@ export default function ProductBeforeAfterSection({ content, dark = false }: Pro
         <div
           ref={containerRef}
           className={`relative mx-auto aspect-[3/4] max-w-xl cursor-ew-resize touch-none select-none overflow-hidden rounded-[2rem] shadow-2xl md:max-w-2xl md:rounded-[2.5rem] ${
-            dark ? 'border border-gold/30 shadow-black/40' : 'border-4 border-white shadow-teal/15'
+            dark
+              ? 'border border-gold/30 shadow-black/40'
+              : white
+                ? 'shadow-xl'
+                : 'border-4 border-white shadow-teal/15'
           }`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

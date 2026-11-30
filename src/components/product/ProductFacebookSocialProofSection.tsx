@@ -7,6 +7,7 @@ interface ProductFacebookSocialProofSectionProps {
   content: FacebookSocialProofSectionContent
   ctaHref?: string
   dark?: boolean
+  white?: boolean
 }
 
 function SocialProofCard({
@@ -63,6 +64,7 @@ export default function ProductFacebookSocialProofSection({
   content,
   ctaHref = '#offer',
   dark = false,
+  white = false,
 }: ProductFacebookSocialProofSectionProps) {
   if (!content.items.length) return null
 
@@ -71,7 +73,9 @@ export default function ProductFacebookSocialProofSection({
       className={`relative overflow-hidden py-8 md:py-16 ${
         dark
           ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-          : 'border-y border-sage/20 bg-gradient-to-b from-white via-mist/20 to-white'
+          : white
+            ? 'bg-white'
+            : 'border-y border-sage/20 bg-gradient-to-b from-white via-mist/20 to-white'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

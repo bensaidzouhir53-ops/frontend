@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
-import { CheckCircle2, ImageIcon, TrendingUp } from 'lucide-react'
+import { ImageIcon, TrendingUp } from 'lucide-react'
 import type { ResultsSectionContent } from '@/lib/productPageSections'
+import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 
 interface ProductResultsSectionProps {
   content: ResultsSectionContent
@@ -119,13 +120,16 @@ export default function ProductResultsSection({ content }: ProductResultsSection
                   </span>
                 </div>
 
-                <ul className="mb-4 space-y-3">
+                <ul className="mb-4 space-y-2.5">
                   {phase.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-start justify-end gap-3">
-                      <span className="text-base font-medium leading-relaxed text-white/90 md:text-lg">
+                    <li
+                      key={benefit}
+                      className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-[#E6C36A]/40"
+                    >
+                      <PremiumBullet icon={iconForPoint(benefit)} />
+                      <span className="min-w-0 flex-1 text-right text-base font-bold leading-relaxed text-white md:text-lg">
                         {benefit}
                       </span>
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold" strokeWidth={2.5} />
                     </li>
                   ))}
                 </ul>

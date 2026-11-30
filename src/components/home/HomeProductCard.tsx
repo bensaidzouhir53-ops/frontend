@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, Check, Star, Truck } from 'lucide-react'
+import { ArrowLeft, Star, Truck } from 'lucide-react'
+import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 import type { Product } from '@/types'
 import { getDefaultOffer, getOfferOriginalPrice } from '@/lib/products'
 import { cn } from '@/lib/utils'
@@ -84,12 +85,10 @@ export default function HomeProductCard({ product, className }: HomeProductCardP
 
         <ul className="mb-5 space-y-2">
           {product.benefits.slice(0, 2).map((benefit) => (
-            <li key={benefit} className="flex items-start gap-2 text-right">
+            <li key={benefit} className="flex items-center gap-2 text-right">
+              <PremiumBullet icon={iconForPoint(benefit)} size="sm" />
               <span className="min-w-0 flex-1 text-xs font-semibold leading-relaxed text-charcoal/70 md:text-sm">
                 {benefit}
-              </span>
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/10">
-                <Check className="h-3 w-3 text-teal" strokeWidth={3} />
               </span>
             </li>
           ))}

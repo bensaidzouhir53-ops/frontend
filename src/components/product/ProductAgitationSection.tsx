@@ -1,10 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
-import { BellRing, Flame, ImageIcon } from 'lucide-react'
+import { BellRing, ImageIcon } from 'lucide-react'
+import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 import type { AgitationSectionContent } from '@/lib/productPageSections'
 
 interface ProductAgitationSectionProps {
   content: AgitationSectionContent
   dark?: boolean
+  white?: boolean
 }
 
 function isGifPath(path: string): boolean {
@@ -33,7 +35,7 @@ function AnimatedGif({
   )
 }
 
-export default function ProductAgitationSection({ content, dark = false }: ProductAgitationSectionProps) {
+export default function ProductAgitationSection({ content, dark = false, white = false }: ProductAgitationSectionProps) {
   const gifSrc = content.gif?.trim() ?? ''
   const videoSrc = content.gifVideo?.trim() ?? ''
   const hasGif = Boolean(gifSrc)
@@ -45,9 +47,11 @@ export default function ProductAgitationSection({ content, dark = false }: Produ
 
   const sectionClass = dark
     ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-    : isPlain
-      ? 'bg-ivory'
-      : 'bg-gradient-to-b from-charcoal via-charcoal to-charcoal/95'
+    : white
+      ? 'bg-white'
+      : isPlain
+        ? 'bg-ivory'
+        : 'bg-gradient-to-b from-charcoal via-charcoal to-charcoal/95'
 
   return (
     <section className={`relative overflow-hidden py-16 md:py-24 ${sectionClass}`}>
@@ -193,15 +197,11 @@ export default function ProductAgitationSection({ content, dark = false }: Produ
                   >
                     {item.text}
                   </span>
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                      isPlain
-                        ? 'border-red-200 bg-red-50 group-hover:border-red-300'
-                        : 'border-gold/40 bg-gold/20 group-hover:border-gold/60'
-                    }`}
-                  >
-                    <Flame className={`h-5 w-5 ${isPlain ? 'text-red-500' : 'text-gold'}`} />
-                  </div>
+                  <PremiumBullet
+                    icon={iconForPoint(item.text)}
+                    tone={isPlain ? 'danger' : 'gold'}
+                    size="lg"
+                  />
                 </div>
               ))}
             </div>

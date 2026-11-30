@@ -1,4 +1,5 @@
-import { ShieldCheck, CircleCheckBig, XCircle, Crown, Check, X } from 'lucide-react'
+import { ShieldCheck, Crown, X } from 'lucide-react'
+import PremiumBullet from '@/components/shared/PremiumBullet'
 import type { ComparisonRow, ComparisonSectionContent } from '@/lib/productPageSections'
 
 function DarkComparison({
@@ -54,15 +55,13 @@ function DarkComparison({
                   </td>
                   <td className="px-6 py-5 align-top">
                     <div className="flex items-start gap-2.5 text-sm font-medium leading-relaxed text-white/50">
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400/80" />
+                      <PremiumBullet icon={X} tone="danger" size="sm" />
                       <span>{row.them}</span>
                     </div>
                   </td>
                   <td className="bg-gold/[0.07] px-6 py-5 align-top">
                     <div className="flex items-start gap-2.5 text-sm font-bold leading-relaxed text-white">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold">
-                        <Check className="h-3 w-3 text-charcoal" strokeWidth={3.5} />
-                      </span>
+                      <PremiumBullet size="sm" />
                       <span>{row.us}</span>
                     </div>
                   </td>
@@ -200,13 +199,13 @@ export default function ProductComparisonSection({
                   </td>
                   <td className="px-6 py-5 align-top">
                     <div className="flex items-start gap-2 text-sm font-medium text-charcoal/55">
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                      <PremiumBullet icon={X} tone="danger" size="sm" />
                       <span>{row.them}</span>
                     </div>
                   </td>
                   <td className="bg-teal/5 px-6 py-5 align-top">
                     <div className="flex items-start gap-2 text-sm font-bold text-teal-dark">
-                      <CircleCheckBig className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
+                      <PremiumBullet size="sm" />
                       <span>{row.us}</span>
                     </div>
                   </td>
@@ -226,7 +225,7 @@ export default function ProductComparisonSection({
               <p className="mb-3 text-sm font-extrabold text-charcoal">{row.feature}</p>
               <ul className="space-y-2.5">
                 <li className="flex items-start gap-2 text-sm font-medium text-charcoal/55">
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                  <PremiumBullet icon={X} tone="danger" size="sm" />
                   <span>
                     <span className="mb-0.5 block text-xs font-bold text-red-400/80">
                       {copy.themLabel}
@@ -235,7 +234,7 @@ export default function ProductComparisonSection({
                   </span>
                 </li>
                 <li className="flex items-start gap-2 text-sm font-bold text-teal-dark">
-                  <CircleCheckBig className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
+                  <PremiumBullet size="sm" />
                   <span>
                     <span className="mb-0.5 block text-xs font-bold text-teal">{copy.usLabel}</span>
                     {row.us}

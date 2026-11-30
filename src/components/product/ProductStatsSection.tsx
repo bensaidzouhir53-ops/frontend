@@ -6,16 +6,19 @@ import { cn } from '@/lib/utils'
 interface ProductStatsSectionProps {
   content: StatsSectionContent
   dark?: boolean
+  white?: boolean
 }
 
-export default function ProductStatsSection({ content, dark = false }: ProductStatsSectionProps) {
+export default function ProductStatsSection({ content, dark = false, white = false }: ProductStatsSectionProps) {
   return (
     <section
       className={cn(
         'relative overflow-hidden py-16 md:py-24',
         dark
           ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-          : 'bg-gradient-to-br from-mist via-[#E4F3EE] to-teal-light/20',
+          : white
+            ? 'bg-white'
+            : 'bg-gradient-to-br from-mist via-[#E4F3EE] to-teal-light/20',
       )}
     >
       <div
@@ -116,7 +119,11 @@ export default function ProductStatsSection({ content, dark = false }: ProductSt
             <div
               className={cn(
                 'relative mx-auto aspect-[4/5] max-w-md overflow-hidden rounded-[2rem] border bg-white shadow-2xl lg:max-w-none',
-                dark ? 'border-gold/25 shadow-black/30' : 'border-teal/15 shadow-teal-dark/10',
+                dark
+                  ? 'border-gold/25 shadow-black/30'
+                  : white
+                    ? 'border-white shadow-xl'
+                    : 'border-teal/15 shadow-teal-dark/10',
               )}
             >
               {content.video ? (

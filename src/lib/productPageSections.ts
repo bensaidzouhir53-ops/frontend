@@ -651,7 +651,7 @@ const MOLIEN_DROPS_SECTIONS: ProductPageSections = {
     imageCaption: '«أخيراً صرت أصحى بدون بلغم ناشب — قطرات المولين غيّرت تنفسي»',
     footnote: '* بناءً على تقييمات عملاء نَفَس — النتائج تختلف حسب الالتزام بالروتين اليومي.',
   },
-  ingredientsMainImage: '/images/molien-ingredients.png',
+  ingredientsMainImage: '/images/molien-ingredients-studio.jpg',
   ingredientsMainImageAlt: 'مكونات قطرة المولين العشبية الطبيعية',
   howToUseSteps: [
     {

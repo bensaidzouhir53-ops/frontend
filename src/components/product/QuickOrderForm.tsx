@@ -8,12 +8,13 @@ import {
   AlertCircle,
   BadgeCheck,
   Banknote,
+  Check,
+  ListChecks,
   Loader2,
-  MousePointerClick,
+  Package,
   PenLine,
   Phone,
   ShieldCheck,
-  Sparkles,
   Truck,
   UserRound,
   type LucideIcon,
@@ -209,10 +210,15 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
           : 'border-teal/15 focus:border-teal',
     )
 
-  const orderSteps: { icon: LucideIcon; title: string }[] = [
-    { icon: MousePointerClick, title: 'اختر العرض' },
-    { icon: PenLine, title: 'اسمك وجوالك' },
-    { icon: BadgeCheck, title: 'أكد الطلب' },
+  const orderSteps: {
+    icon: LucideIcon
+    title: string
+    detail: string
+    state: 'done' | 'now' | 'next'
+  }[] = [
+    { icon: Package, title: 'اختر العرض', detail: 'تم الاختيار', state: 'done' },
+    { icon: PenLine, title: 'اسمك وجوالك', detail: 'اكتب الآن', state: 'now' },
+    { icon: BadgeCheck, title: 'اضغط الزر', detail: 'تدفع لاحقاً', state: 'next' },
   ]
 
   const trustItems: { icon: LucideIcon; label: string }[] = [
@@ -234,61 +240,36 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
       )}
     >
       <div className="mb-3 flex items-center gap-3">
-        <div
-          className={cn(
-            'relative flex h-12 w-12 shrink-0 items-center justify-center',
-            dark ? '' : 'rounded-2xl bg-teal text-white',
-          )}
-        >
-          {dark ? (
-            <>
-              <span className="absolute inset-0 rounded-2xl bg-teal-dark shadow-sm" />
-              <span className="absolute inset-[3px] rounded-[13px] bg-gradient-to-b from-[#FFF6DE] to-[#D7A85C]" />
-              <Sparkles className="relative h-5 w-5 text-teal-dark" strokeWidth={2.25} />
-            </>
-          ) : (
-            <ShieldCheck className="h-5 w-5" strokeWidth={2} />
-          )}
-        </div>
+        <PremiumMark icon={ListChecks} size="lg" />
         <div className="min-w-0 text-start">
-          <p className={cn('text-[15px] font-extrabold leading-tight sm:text-base', dark ? 'text-charcoal' : 'text-charcoal')}>
-            {dark ? 'كيف تطلب؟ ثلاث خطوات' : 'أكمل طلبك الآن'}
+          <p className="text-[15px] font-extrabold leading-tight text-charcoal sm:text-base">
+            أكمل طلبك الآن
           </p>
-          <p className={cn('mt-0.5 text-[12px] font-bold leading-snug sm:text-[13px]', dark ? 'text-teal-dark' : 'text-charcoal/55')}>
+          <p className="mt-0.5 text-[12px] font-bold leading-snug text-teal-dark sm:text-[13px]">
             اسمك وجوالك فقط — تدفع عند الاستلام
           </p>
         </div>
       </div>
 
-      {dark && (
-        <ol className="mb-3 grid grid-cols-3 gap-1.5 sm:gap-2">
-          {orderSteps.map(({ icon: Icon, title }, index) => (
-            <li
-              key={title}
-              className="flex min-w-0 flex-col items-center rounded-xl bg-white/75 px-1 py-2 text-center ring-1 ring-[#E0C07A]"
-            >
-              <span className="relative mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-[#FFF6DE] to-[#E2B85A] text-teal-dark shadow-sm ring-1 ring-[#C9963A]/45">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2.25} />
-                <span className="absolute -top-1 -start-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-teal-dark text-[10px] font-extrabold leading-none text-[#F6E3B0]">
-                  {index + 1}
-                </span>
-              </span>
-              <span className="text-[11px] font-extrabold leading-tight text-charcoal sm:text-xs">{title}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="mb-3 grid grid-cols-3 gap-1.5 sm:gap-2">
+        {orderSteps.map((step, index) => (
+          <OrderStep key={step.title} {...step} index={index} dark={dark} />
+        ))}
+      </ol>
 
       <div
         className={cn(
-          'mb-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5',
-          dark ? 'bg-teal-dark text-white shadow-sm' : 'bg-teal/[0.06] ring-1 ring-teal/15',
+          'mb-3 flex items-center justify-between gap-2 rounded-xl px-2.5 py-2.5',
+          'bg-teal-dark text-white shadow-sm',
         )}
       >
-        <p className={cn('min-w-0 truncate text-xs font-bold sm:text-sm', dark ? 'text-white' : 'text-charcoal')}>
-          {offerTitle}
-        </p>
-        <p className={cn('shrink-0 text-sm font-extrabold tabular-nums sm:text-base', dark ? 'text-[#F6E3B0]' : 'text-teal')}>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6E3B0] text-teal-dark">
+            <Package className="h-4 w-4" strokeWidth={2.25} />
+          </span>
+          <p className="min-w-0 truncate text-xs font-bold text-white sm:text-sm">{offerTitle}</p>
+        </div>
+        <p className="shrink-0 text-sm font-extrabold tabular-nums text-[#F6E3B0] sm:text-base">
           {formatPrice(offer.price)} ريال
         </p>
       </div>
@@ -297,19 +278,19 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
         <div>
           <label
             htmlFor="quick-order-name"
-            className={cn('mb-1.5 block text-xs font-bold sm:text-sm', dark ? 'text-charcoal' : 'text-charcoal')}
+            className="mb-1.5 block text-xs font-bold text-charcoal sm:text-sm"
           >
             الاسم الكريم
           </label>
           <div className="relative">
-            <FieldGlyph icon={UserRound} premium={dark} error={Boolean(errors.name)} />
+            <FieldGlyph icon={UserRound} error={Boolean(errors.name)} />
             <input
               id="quick-order-name"
               type="text"
               autoComplete="name"
               enterKeyHint="next"
               placeholder="أدخل اسمك"
-              className={cn(fieldClass(Boolean(errors.name)), dark ? 'ps-14 pe-3' : 'ps-11 pe-3')}
+              className={cn(fieldClass(Boolean(errors.name)), 'ps-14 pe-3')}
               {...register('name')}
             />
           </div>
@@ -324,12 +305,12 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
         <div>
           <label
             htmlFor="quick-order-phone"
-            className={cn('mb-1.5 block text-xs font-bold sm:text-sm', dark ? 'text-charcoal' : 'text-charcoal')}
+            className="mb-1.5 block text-xs font-bold text-charcoal sm:text-sm"
           >
             رقم الجوال
           </label>
           <div className="relative">
-            <FieldGlyph icon={Phone} premium={dark} error={Boolean(errors.phone)} />
+            <FieldGlyph icon={Phone} error={Boolean(errors.phone)} />
             <input
               id="quick-order-phone"
               type="tel"
@@ -338,7 +319,7 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
               enterKeyHint="done"
               placeholder="05XXXXXXXX"
               dir="ltr"
-              className={cn(fieldClass(Boolean(errors.phone)), dark ? 'pe-14 ps-3 text-right' : 'pe-11 ps-3 text-right')}
+              className={cn(fieldClass(Boolean(errors.phone)), 'pe-14 ps-3 text-right')}
               {...register('phone')}
             />
           </div>
@@ -366,24 +347,27 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
           </div>
         )}
 
-        {dark && (
-          <p className="text-center text-[12px] font-bold leading-snug text-teal-dark">
-            اكتب اسمك وجوالك، ثم اضغط الزر. ما تدفع الآن — المندوب يوصّل والفلوس عند الاستلام.
-          </p>
-        )}
+        <p
+          className={cn(
+            'rounded-xl px-3 py-2 text-center text-[12px] font-bold leading-relaxed',
+            dark ? 'bg-white/70 text-teal-dark ring-1 ring-[#E0C07A]' : 'bg-mist text-teal-dark ring-1 ring-teal/15',
+          )}
+        >
+          اكتب اسمك ورقم جوالك، ثم اضغط زر التأكيد. ما تدفع الآن — المندوب يوصّل الطلب والفلوس عند الاستلام.
+        </p>
 
         <button
           type="submit"
           disabled={isSubmitting}
           className={cn(
-            'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-center text-[16px] font-extrabold leading-tight transition-all active:scale-[0.99] sm:min-h-14 sm:px-4',
+            'flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-center text-[16px] font-extrabold leading-tight transition-all active:scale-[0.99] sm:min-h-[60px] sm:px-4',
             isSubmitting
               ? dark
                 ? 'cursor-not-allowed bg-[#E7C56A]/50 text-charcoal/50'
-                : 'cursor-not-allowed bg-white/20 text-white/70'
+                : 'cursor-not-allowed bg-teal/40 text-white/80'
               : dark
                 ? 'bg-gradient-to-b from-[#F8E7C2] to-[#C9963A] text-charcoal shadow-[0_10px_22px_rgba(184,136,56,0.45)] ring-1 ring-[#A67C2D]/40 hover:from-[#FFF6DE] hover:to-[#B88838]'
-                : 'bg-teal text-white shadow-[0_4px_18px_rgba(15,118,110,0.28)] hover:bg-teal-dark',
+                : 'bg-teal text-white shadow-[0_8px_20px_rgba(15,118,110,0.32)] hover:bg-teal-dark',
           )}
         >
           {isSubmitting ? (
@@ -391,22 +375,22 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
               <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
               جاري تسجيل طلبك...
             </>
-          ) : dark ? (
+          ) : (
             <>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-dark text-[#F6E3B0]">
+              <span
+                className={cn(
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                  dark ? 'bg-teal-dark text-[#F6E3B0]' : 'bg-white text-teal',
+                )}
+              >
                 <BadgeCheck className="h-[18px] w-[18px]" strokeWidth={2.25} />
               </span>
               <span className="min-w-0">
-                أكد الطلب الآن
-                <span className="mt-0.5 block text-[12px] font-bold text-teal-dark">
-                  {formatPrice(offer.price)} ريال · تدفع عند الاستلام
+                أكد الطلب — {formatPrice(offer.price)} ريال
+                <span className={cn('mt-0.5 block text-[12px] font-bold', dark ? 'text-teal-dark' : 'text-white/90')}>
+                  الدفع عند الاستلام
                 </span>
               </span>
-            </>
-          ) : (
-            <>
-              <ShieldCheck className="h-5 w-5 shrink-0" />
-              <span>أكد الطلب — {formatPrice(offer.price)} ريال</span>
             </>
           )}
         </button>
@@ -421,16 +405,7 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
               dark ? 'bg-white/70 text-charcoal ring-1 ring-[#E0C07A]/80' : 'bg-mist text-charcoal/70',
             )}
           >
-            <span
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-                dark
-                  ? 'bg-gradient-to-b from-[#FFF6DE] to-[#E2B85A] text-teal-dark ring-1 ring-[#C9963A]/40'
-                  : 'bg-transparent text-teal',
-              )}
-            >
-              <Icon className={cn('shrink-0', dark ? 'h-[16px] w-[16px]' : 'h-4 w-4')} strokeWidth={2.25} />
-            </span>
+            <PremiumMark icon={Icon} size="sm" />
             <span className="text-[11px] font-extrabold leading-tight sm:text-xs">{label}</span>
           </div>
         ))}
@@ -439,26 +414,91 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
   )
 }
 
-function FieldGlyph({
+function PremiumMark({
   icon: Icon,
-  premium,
-  error,
+  size = 'md',
+  tone = 'gold',
 }: {
   icon: LucideIcon
-  premium: boolean
-  error: boolean
+  size?: 'sm' | 'md' | 'lg'
+  tone?: 'gold' | 'teal'
 }) {
-  if (!premium) {
-    return (
-      <Icon
+  return (
+    <span
+      className={cn(
+        'relative flex shrink-0 items-center justify-center rounded-2xl shadow-sm',
+        size === 'lg' && 'h-12 w-12',
+        size === 'md' && 'h-9 w-9 rounded-full',
+        size === 'sm' && 'h-8 w-8 rounded-full',
+      )}
+    >
+      <span className="absolute inset-0 rounded-[inherit] bg-teal-dark" />
+      <span
         className={cn(
-          'pointer-events-none absolute start-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2',
-          error ? 'text-red-400' : 'text-teal',
+          'absolute rounded-[inherit] bg-gradient-to-b from-[#FFF6DE] to-[#D7A85C]',
+          size === 'lg' ? 'inset-[3px]' : 'inset-[2px]',
+          tone === 'teal' && 'from-white to-[#D7EBE7]',
         )}
       />
-    )
-  }
+      <Icon
+        className={cn(
+          'relative text-teal-dark',
+          size === 'lg' ? 'h-5 w-5' : size === 'md' ? 'h-[18px] w-[18px]' : 'h-4 w-4',
+        )}
+        strokeWidth={2.25}
+      />
+    </span>
+  )
+}
 
+function OrderStep({
+  icon,
+  title,
+  detail,
+  state,
+  index,
+  dark,
+}: {
+  icon: LucideIcon
+  title: string
+  detail: string
+  state: 'done' | 'now' | 'next'
+  index: number
+  dark: boolean
+}) {
+  const Icon = state === 'done' ? Check : icon
+
+  return (
+    <li
+      className={cn(
+        'flex min-w-0 flex-col items-center rounded-xl px-1 py-2 text-center',
+        state === 'now'
+          ? 'bg-white shadow-sm ring-2 ring-teal'
+          : dark
+            ? 'bg-white/70 ring-1 ring-[#E0C07A]'
+            : 'bg-[#FFF8EE] ring-1 ring-[#E6C36A]/80',
+      )}
+    >
+      <span className="relative mb-1">
+        <PremiumMark icon={Icon} size="sm" tone={state === 'done' ? 'teal' : 'gold'} />
+        <span className="absolute -top-1 -start-1 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-teal-dark text-[9px] font-extrabold leading-none text-[#F6E3B0]">
+          {index + 1}
+        </span>
+      </span>
+      <span className="text-[11px] font-extrabold leading-tight text-charcoal sm:text-xs">{title}</span>
+      <span
+        className={cn(
+          'mt-0.5 text-[10px] font-bold leading-none',
+          state === 'now' ? 'text-teal' : 'text-charcoal/50',
+        )}
+      >
+        {detail}
+      </span>
+    </li>
+  )
+}
+
+function FieldGlyph({ icon: Icon, error }: { icon: LucideIcon; error: boolean }) {
   return (
     <span
       className={cn(
