@@ -13,6 +13,7 @@ interface ProductImageReviewsSectionProps {
   reviews: ProductReview[]
   ctaHref?: string
   dark?: boolean
+  flush?: boolean
 }
 
 export default function ProductImageReviewsSection({
@@ -20,6 +21,7 @@ export default function ProductImageReviewsSection({
   reviews,
   ctaHref = '#offer',
   dark = false,
+  flush = false,
 }: ProductImageReviewsSectionProps) {
   if (reviews.length === 0) return null
 
@@ -27,7 +29,11 @@ export default function ProductImageReviewsSection({
     <section
       id="reviews"
       className={`relative overflow-hidden py-16 md:py-24 ${
-        dark ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal' : 'bg-white'
+        flush
+          ? 'bg-transparent'
+          : dark
+            ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+            : 'bg-white'
       }`}
     >
       <div

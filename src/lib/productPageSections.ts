@@ -187,7 +187,7 @@ export interface ProductPageSections {
   imageReviewsSection?: ImageReviewsSectionContent
   facebookSocialProof?: FacebookSocialProofSectionContent
   showImageReviews: boolean
-  reviewsKey: 'herbal-lung-spray' | 'molien-drops' | 'molien-drops-women'
+  reviewsKey: 'herbal-lung-spray' | 'molien-drops'
   sfdaCertificateSection?: {
     image: string
     imageAlt: string
@@ -774,14 +774,10 @@ const MOLIEN_DROPS_SECTIONS: ProductPageSections = {
     },
   }
 
-import { buildMolienDropsWomenSections } from './molienDropsWomenSections'
-
-const MOLIEN_DROPS_WOMEN_SECTIONS = buildMolienDropsWomenSections(MOLIEN_DROPS_SECTIONS)
-
 const PRODUCT_PAGE_SECTIONS: Record<string, ProductPageSections> = {
   'herbal-lung-spray': HERBAL_LUNG_SPRAY_SECTIONS,
   'molien-drops': MOLIEN_DROPS_SECTIONS,
-  'molien-drops-women': MOLIEN_DROPS_WOMEN_SECTIONS,
+  'breathdetox-mullein': MOLIEN_DROPS_SECTIONS,
 }
 
 export function getProductPageSections(slug: string): ProductPageSections {

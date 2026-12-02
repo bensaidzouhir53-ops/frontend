@@ -5,13 +5,22 @@ import type { TrustOriginContent } from '@/lib/productPageSections'
 interface ProductTrustOriginSectionProps {
   content: TrustOriginContent
   textFirst?: boolean
+  flush?: boolean
 }
 
 const pointIcons = [MapPin, ShieldCheck, Award, Sparkles]
 
-export default function ProductTrustOriginSection({ content, textFirst = false }: ProductTrustOriginSectionProps) {
+export default function ProductTrustOriginSection({
+  content,
+  textFirst = false,
+  flush = false,
+}: ProductTrustOriginSectionProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal py-16 md:py-24">
+    <section
+      className={`relative overflow-hidden py-16 md:py-24 ${
+        flush ? 'bg-transparent' : 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+      }`}
+    >
       <div
         className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-teal/20 opacity-40 blur-3xl"
         aria-hidden

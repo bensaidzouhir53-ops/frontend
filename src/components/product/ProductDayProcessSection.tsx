@@ -7,13 +7,23 @@ interface ProductDayProcessSectionProps {
   content: DayProcessContent
   white?: boolean
   textFirst?: boolean
+  flush?: boolean
 }
 
-export default function ProductDayProcessSection({ content, white = false, textFirst = false }: ProductDayProcessSectionProps) {
+export default function ProductDayProcessSection({
+  content,
+  white = false,
+  textFirst = false,
+  flush = false,
+}: ProductDayProcessSectionProps) {
   return (
     <section
       className={`perf-section relative overflow-hidden py-16 md:py-24 ${
-        white ? 'bg-white' : 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+        flush
+          ? 'bg-transparent'
+          : white
+            ? 'bg-white'
+            : 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
       }`}
     >
       {!white && (

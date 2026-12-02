@@ -8,18 +8,27 @@ interface ProductStatsSectionProps {
   dark?: boolean
   white?: boolean
   textFirst?: boolean
+  flush?: boolean
 }
 
-export default function ProductStatsSection({ content, dark = false, white = false, textFirst = false }: ProductStatsSectionProps) {
+export default function ProductStatsSection({
+  content,
+  dark = false,
+  white = false,
+  textFirst = false,
+  flush = false,
+}: ProductStatsSectionProps) {
   return (
     <section
       className={cn(
         'relative overflow-hidden py-16 md:py-24',
-        dark
-          ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-          : white
-            ? 'bg-white'
-            : 'bg-gradient-to-br from-mist via-[#E4F3EE] to-teal-light/20',
+        flush
+          ? 'bg-transparent'
+          : dark
+            ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+            : white
+              ? 'bg-white'
+              : 'bg-gradient-to-br from-mist via-[#E4F3EE] to-teal-light/20',
       )}
     >
       <div

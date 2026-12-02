@@ -6,13 +6,18 @@ import PremiumBullet, { iconForPoint } from '@/components/shared/PremiumBullet'
 interface ProductResultsSectionProps {
   content: ResultsSectionContent
   textFirst?: boolean
+  flush?: boolean
 }
 
 function isGifPath(path: string): boolean {
   return path.trim().toLowerCase().endsWith('.gif')
 }
 
-export default function ProductResultsSection({ content, textFirst = false }: ProductResultsSectionProps) {
+export default function ProductResultsSection({
+  content,
+  textFirst = false,
+  flush = false,
+}: ProductResultsSectionProps) {
   const gifSrc = content.gif?.trim() ?? ''
   const videoSrc = content.gifVideo?.trim() ?? ''
   const hasGif = Boolean(gifSrc)
@@ -20,7 +25,11 @@ export default function ProductResultsSection({ content, textFirst = false }: Pr
   const hasMedia = hasGif || hasVideo
 
   return (
-    <section className="perf-section relative overflow-hidden bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal py-16 md:py-24">
+    <section
+      className={`perf-section relative overflow-hidden py-16 md:py-24 ${
+        flush ? 'bg-transparent' : 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+      }`}
+    >
       <div
         className="pointer-events-none absolute left-0 top-0 h-80 w-80 rounded-full bg-gold/15 opacity-40"
         aria-hidden

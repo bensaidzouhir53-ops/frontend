@@ -8,6 +8,7 @@ interface ProductAgitationSectionProps {
   dark?: boolean
   white?: boolean
   textFirst?: boolean
+  flush?: boolean
 }
 
 function isGifPath(path: string): boolean {
@@ -36,7 +37,13 @@ function AnimatedGif({
   )
 }
 
-export default function ProductAgitationSection({ content, dark = false, white = false, textFirst = false }: ProductAgitationSectionProps) {
+export default function ProductAgitationSection({
+  content,
+  dark = false,
+  white = false,
+  textFirst = false,
+  flush = false,
+}: ProductAgitationSectionProps) {
   const gifSrc = content.gif?.trim() ?? ''
   const videoSrc = content.gifVideo?.trim() ?? ''
   const hasGif = Boolean(gifSrc)
@@ -46,13 +53,15 @@ export default function ProductAgitationSection({ content, dark = false, white =
   const isClinical = !dark && content.theme === 'clinical'
   const isPlain = isLight || isClinical
 
-  const sectionClass = dark
-    ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-    : white
-      ? 'bg-white'
-      : isPlain
-        ? 'bg-ivory'
-        : 'bg-gradient-to-b from-charcoal via-charcoal to-charcoal/95'
+  const sectionClass = flush
+    ? 'bg-transparent'
+    : dark
+      ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+      : white
+        ? 'bg-white'
+        : isPlain
+          ? 'bg-ivory'
+          : 'bg-gradient-to-b from-charcoal via-charcoal to-charcoal/95'
 
   return (
     <section className={`relative overflow-hidden py-16 md:py-24 ${sectionClass}`}>

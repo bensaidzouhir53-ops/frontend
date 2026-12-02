@@ -114,6 +114,7 @@ interface ProductComparisonSectionProps {
   productTitle: string
   variant?: 'default' | 'after-ingredients'
   dark?: boolean
+  flush?: boolean
 }
 
 const DEFAULT_CONTENT: ComparisonSectionContent = {
@@ -130,6 +131,7 @@ export default function ProductComparisonSection({
   productTitle,
   variant = 'default',
   dark = false,
+  flush = false,
 }: ProductComparisonSectionProps) {
   const copy = { ...DEFAULT_CONTENT, ...content }
   const footerHighlight =
@@ -139,11 +141,13 @@ export default function ProductComparisonSection({
   return (
     <section
       className={
-        dark
-          ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal py-14 md:py-20'
-          : isAfterIngredients
-            ? 'border-t border-warm-border bg-white py-14 md:py-20'
-            : 'bg-white py-14 md:py-24'
+        flush
+          ? 'bg-transparent py-14 md:py-20'
+          : dark
+            ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal py-14 md:py-20'
+            : isAfterIngredients
+              ? 'border-t border-warm-border bg-white py-14 md:py-20'
+              : 'bg-white py-14 md:py-24'
       }
     >
       <div className="mx-auto max-w-container px-4 text-center sm:px-6 lg:px-8">

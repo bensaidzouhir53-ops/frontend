@@ -9,9 +9,15 @@ interface ProductBeforeAfterSectionProps {
   content: BeforeAfterContent
   dark?: boolean
   white?: boolean
+  flush?: boolean
 }
 
-export default function ProductBeforeAfterSection({ content, dark = false, white = false }: ProductBeforeAfterSectionProps) {
+export default function ProductBeforeAfterSection({
+  content,
+  dark = false,
+  white = false,
+  flush = false,
+}: ProductBeforeAfterSectionProps) {
   const [position, setPosition] = useState(50)
   const containerRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -45,11 +51,13 @@ export default function ProductBeforeAfterSection({ content, dark = false, white
   return (
     <section
       className={`relative overflow-hidden py-16 md:py-24 ${
-        dark
-          ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
-          : white
-            ? 'bg-white'
-            : 'bg-gradient-to-b from-mist/40 to-ivory'
+        flush
+          ? 'bg-transparent'
+          : dark
+            ? 'bg-gradient-to-br from-teal-dark via-apothecary-dark to-charcoal'
+            : white
+              ? 'bg-white'
+              : 'bg-gradient-to-b from-mist/40 to-ivory'
       }`}
     >
       <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-teal/10 opacity-60" />
