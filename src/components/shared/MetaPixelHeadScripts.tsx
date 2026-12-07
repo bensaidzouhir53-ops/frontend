@@ -1,6 +1,7 @@
 import {
   DEFAULT_META_PIXEL_ID,
   EXTRA_META_PIXEL_ID,
+  EXTRA_META_PIXEL_ID_3,
   filterMetaPixelIds,
   getDefaultMetaPixelIds,
 } from '@/lib/meta-pixel'
@@ -19,7 +20,9 @@ export default function MetaPixelHeadScripts({
   pixelIds,
 }: MetaPixelHeadScriptsProps) {
   const resolved = filterMetaPixelIds(
-    pixelIds?.length ? pixelIds : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID],
+    pixelIds?.length
+      ? pixelIds
+      : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID, EXTRA_META_PIXEL_ID_3],
   )
   const ids = resolved.length > 0 ? resolved : getDefaultMetaPixelIds()
   if (ids.length === 0) return null

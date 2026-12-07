@@ -1,7 +1,12 @@
 'use client'
 
 import { useEffect } from 'react'
-import { DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID, filterMetaPixelIds } from '@/lib/meta-pixel'
+import {
+  DEFAULT_META_PIXEL_ID,
+  EXTRA_META_PIXEL_ID,
+  EXTRA_META_PIXEL_ID_3,
+  filterMetaPixelIds,
+} from '@/lib/meta-pixel'
 import { registerMetaPixelIds, syncMetaReadyState } from '@/lib/tracking'
 
 interface MetaPixelProps {
@@ -15,7 +20,9 @@ type FbqFn = NonNullable<Window['fbq']>
 export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
   useEffect(() => {
     const ids = filterMetaPixelIds(
-      pixelIds?.length ? pixelIds : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID],
+      pixelIds?.length
+        ? pixelIds
+        : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID, EXTRA_META_PIXEL_ID_3],
     )
     if (ids.length === 0) return
     const extras = ids.slice(1)
