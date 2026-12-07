@@ -157,15 +157,29 @@ export default function ProductPageContent({
 
       {/* ── 1. Hero Section (The Buy Box) ── */}
       <section
-        className={`relative overflow-hidden py-8 sm:py-12 lg:py-20 ${
+        className={`relative overflow-hidden py-8 sm:py-12 lg:py-16 ${
           greenPage ? 'bg-transparent' : 'bg-white'
         }`}
       >
         <div className="relative z-10 mx-auto max-w-container px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
+          <div
+            className={`grid items-start gap-8 sm:gap-10 ${
+              isMolien
+                ? 'md:grid-cols-2 md:gap-10 lg:gap-14'
+                : 'lg:grid-cols-2 lg:items-center lg:gap-16'
+            }`}
+          >
             {/* Image */}
-            <div className="order-1 w-full lg:order-1">
-              <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
+            <div
+              className={`w-full ${
+                isMolien ? 'order-1 md:order-2' : 'order-1 lg:order-1'
+              }`}
+            >
+              <div
+                className={`relative mx-auto w-full ${
+                  isMolien ? 'max-w-lg md:max-w-none' : 'max-w-md lg:max-w-xl'
+                }`}
+              >
                 <div
                   className={`absolute inset-0 scale-150 rounded-full blur-3xl ${
                     greenPage ? 'bg-gold/10' : 'bg-teal/10'
@@ -186,8 +200,12 @@ export default function ProductPageContent({
                     alt={product.nameAr}
                     fill
                     priority
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 448px, 576px"
-                    className="object-cover"
+                    sizes={
+                      isMolien
+                        ? '(max-width: 768px) 100vw, 50vw'
+                        : '(max-width: 640px) 100vw, (max-width: 1024px) 448px, 576px'
+                    }
+                    className="object-contain object-center"
                   />
                 </div>
 
@@ -218,7 +236,11 @@ export default function ProductPageContent({
             </div>
 
             {/* Content */}
-            <div className="order-2 w-full text-right lg:order-2">
+            <div
+              className={`w-full text-right ${
+                isMolien ? 'order-2 md:order-1' : 'order-2 lg:order-2'
+              }`}
+            >
               <p className={`mb-3 text-sm font-bold ${greenPage ? 'text-gold' : 'text-teal'}`}>
                 {isMolien
                   ? 'قطرات مرخّصة من هيئة الغذاء والدواء (SFDA)'
