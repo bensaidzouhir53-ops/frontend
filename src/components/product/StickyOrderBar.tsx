@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { OPEN_ORDER_MODAL_EVENT } from '@/components/product/OfferSelector'
 
 export default function StickyOrderBar({ dark: _dark = false }: { dark?: boolean }) {
   const [ctaVisible, setCtaVisible] = useState(false)
@@ -22,8 +21,10 @@ export default function StickyOrderBar({ dark: _dark = false }: { dark?: boolean
 
   if (ctaVisible) return null
 
-  function openModal() {
-    window.dispatchEvent(new CustomEvent(OPEN_ORDER_MODAL_EVENT))
+  function scrollToOffer() {
+    const offer = document.getElementById('offer')
+    if (!offer) return
+    offer.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -33,7 +34,7 @@ export default function StickyOrderBar({ dark: _dark = false }: { dark?: boolean
     >
       <button
         type="button"
-        onClick={openModal}
+        onClick={scrollToOffer}
         className="pointer-events-auto mx-auto flex min-h-[54px] w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-teal px-4 text-[15px] font-extrabold text-white shadow-[0_10px_28px_rgba(15,118,110,0.45)] transition-colors hover:bg-teal-dark active:scale-[0.98]"
       >
         <ShieldCheck className="h-5 w-5 shrink-0" />
