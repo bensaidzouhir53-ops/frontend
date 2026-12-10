@@ -89,6 +89,7 @@ declare global {
     __nasamaMetaReady?: boolean
     __nasamaSyncMetaReady?: () => void
     __nasamaInitializedPixelIds?: string[]
+    __nasamaActiveMetaPixelId?: string
     __nasamaPageViewTracked?: boolean
     /** Set from layout when backend CAPI handles Meta Purchase — skip browser duplicate. */
     __nasamaCapiEnabled?: boolean
@@ -171,29 +172,19 @@ function fireFbqTrack(
 
   const options = eventId ? { eventID: eventId } : undefined
 
+  // Always ensure the primary pixel is registered
   initMetaPixelId(DEFAULT_META_PIXEL_ID)
 
-  // Primary pixel stays on standard track (already working).
-  if (options) {
-    window.fbq('track', event, params, options)
-  } else {
-    window.fbq('track', event, params)
+  // Fire every pixel with trackSingle so each pixel counts the event EXACTLY once.
+  // Never use fbq('track') which broadcasts to ALL initialized pixels and causes
+  // duplicate counts in every pixel's Events Manager.
+  const allPixels = getMetaPixelRegistry().filter((id) => /^\d+$/.test(id))
+  // Always include the primary pixel even if it hasn't made it into the registry yet
+  if (!allPixels.includes(DEFAULT_META_PIXEL_ID)) {
+    allPixels.unshift(DEFAULT_META_PIXEL_ID)
   }
 
-  // Orders must always land on the store pixel, even when another pixel is initialized first.
-  if (event === 'Purchase' && getMetaPixelRegistry()[0] !== DEFAULT_META_PIXEL_ID) {
-    if (options) {
-      window.fbq('trackSingle', DEFAULT_META_PIXEL_ID, event, params, options)
-    } else {
-      window.fbq('trackSingle', DEFAULT_META_PIXEL_ID, event, params)
-    }
-  }
-
-  // Extra pixels get an explicit trackSingle so Events Manager sees them.
-  const extras = getMetaPixelRegistry().filter(
-    (id) => /^\d+$/.test(id) && id !== DEFAULT_META_PIXEL_ID,
-  )
-  for (const id of extras) {
+  for (const id of allPixels) {
     if (options) {
       window.fbq('trackSingle', id, event, params, options)
     } else {
@@ -778,7 +769,7 @@ function safeFbq(
   syncMetaReadyState()
   const dispatch = (): boolean => {
     if (!isMetaPixelReady()) return false
-    if (action === 'track') {
+    if (action === 'track' || action === 'trackEach') {
       return fireFbqTrack(event, params, eventId)
     }
     window.fbq!(action, event, params)
@@ -1137,7 +1128,9 @@ export function trackPageView(): void {
     typeof window === 'undefined' ||
     (!window.__nasamaPageViewTracked && !_metaPageViewTracked)
   ) {
-    safeFbq('track', 'PageView')
+    // Use trackSingle per pixel — fbq('track') broadcasts to ALL pixels and
+    // causes each pixel to count the other pixels' PageViews.
+    safeFbq('trackEach', 'PageView')
     _metaPageViewTracked = true
     if (typeof window !== 'undefined') window.__nasamaPageViewTracked = true
   } else {

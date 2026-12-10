@@ -83,14 +83,20 @@ export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
         window.fbq?.('init', id)
       }
     }
+    // Fire PageView with trackSingle per pixel — never fbq('track') which
+    // broadcasts to all and causes each pixel to count every other pixel's PageView.
     if (!window.__nasamaPageViewTracked) {
-      window.fbq?.('track', 'PageView')
+      for (const id of ids) {
+        window.fbq?.('trackSingle', id, 'PageView')
+      }
       window.__nasamaPageViewTracked = true
-    }
-    for (const id of extras) {
-      if (window.__nasamaInitializedPixelIds?.includes(id)) continue
-      window.fbq?.('init', id)
-      window.fbq?.('trackSingle', id, 'PageView')
+    } else {
+      // Page was already tracked by head bootstrap; init any new extras only
+      for (const id of extras) {
+        if (window.__nasamaInitializedPixelIds?.includes(id)) continue
+        window.fbq?.('init', id)
+        window.fbq?.('trackSingle', id, 'PageView')
+      }
     }
     registerMetaPixelIds(appendIds(ids))
     syncMetaReadyState()
