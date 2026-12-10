@@ -13,7 +13,7 @@ interface MetaPixelHeadScriptsProps {
 
 /**
  * Official Meta Pixel bootstrap as a raw inline <script> in <head>.
- * Primary pixel keeps fbq('track'). Extra pixel is inited and fired with trackSingle.
+ * All pixels are inited then fired with trackSingle per-pixel — no broadcast fbq('track').
  */
 export default function MetaPixelHeadScripts({
   pixelId,
