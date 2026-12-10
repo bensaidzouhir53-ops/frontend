@@ -1,15 +1,18 @@
 'use client'
 
-import { useState } from 'react'
-import { ShieldCheck, Truck } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BadgeCheck, ShieldCheck, Truck } from 'lucide-react'
 import type { Product, Offer } from '@/types'
 import {
   getOffersForProduct,
   getOfferOriginalPrice,
   getMaxOfferSavings,
 } from '@/lib/products'
-import QuickOrderForm from '@/components/product/QuickOrderForm'
+import OrderFormModal from '@/components/product/OrderFormModal'
 import { cn } from '@/lib/utils'
+
+/** Custom event name used by StickyOrderBar to open this modal */
+export const OPEN_ORDER_MODAL_EVENT = 'nasama:open-order-modal'
 
 interface OfferSelectorProps {
   product: Product
@@ -486,63 +489,121 @@ export default function OfferSelector({ product, className, dark = false }: Offe
   const offers = getOffersForProduct(product.slug)
   const defaultIdx = offers.findIndex((o) => o.isDefault)
   const [selectedIdx, setSelectedIdx] = useState(defaultIdx >= 0 ? defaultIdx : 1)
+  const [modalOpen, setModalOpen] = useState(false)
 
   const selected = offers[selectedIdx] ?? offers[1]
 
+  // StickyOrderBar dispatches this event to open the modal
+  useEffect(() => {
+    const handler = () => setModalOpen(true)
+    window.addEventListener(OPEN_ORDER_MODAL_EVENT, handler)
+    return () => window.removeEventListener(OPEN_ORDER_MODAL_EVENT, handler)
+  }, [])
+
   return (
-    <div
-      id="offer"
-      data-offers-anchor
-      className={cn('flex flex-col gap-3', className)}
-      dir="rtl"
-    >
-      <FreeShippingBanner productSlug={product.slug} dark={dark} />
-
+    <>
       <div
-        className={cn(
-          'rounded-2xl border p-3 sm:p-4',
-          dark ? 'border-white/10 bg-black/15 backdrop-blur-sm' : 'border-border/60 bg-offer-panel',
-        )}
+        id="offer"
+        data-offers-anchor
+        className={cn('flex flex-col gap-3', className)}
+        dir="rtl"
       >
-        <p className={cn('mb-2.5 text-sm font-bold', dark ? 'text-gold' : 'text-charcoal/80')}>
-          اختر العرض المناسب لك:
-        </p>
-        <div className={cn(dark ? 'space-y-3' : 'space-y-2')}>
-          {offers.map((offer, idx) => (
-            <OfferCard
-              key={offer.qty}
-              offer={offer}
-              selected={idx === selectedIdx}
-              onSelect={() => setSelectedIdx(idx)}
-              productSlug={product.slug}
-              dark={dark}
-            />
-          ))}
+        <FreeShippingBanner productSlug={product.slug} dark={dark} />
+
+        <div
+          className={cn(
+            'rounded-2xl border p-3 sm:p-4',
+            dark ? 'border-white/10 bg-black/15 backdrop-blur-sm' : 'border-border/60 bg-offer-panel',
+          )}
+        >
+          <p className={cn('mb-2.5 text-sm font-bold', dark ? 'text-gold' : 'text-charcoal/80')}>
+            اختر العرض المناسب لك:
+          </p>
+          <div className={cn(dark ? 'space-y-3' : 'space-y-2')}>
+            {offers.map((offer, idx) => (
+              <OfferCard
+                key={offer.qty}
+                offer={offer}
+                selected={idx === selectedIdx}
+                onSelect={() => setSelectedIdx(idx)}
+                productSlug={product.slug}
+                dark={dark}
+              />
+            ))}
+          </div>
+          <OfferStockUrgency dark={dark} />
         </div>
-        <OfferStockUrgency dark={dark} />
+
+        {/* ── CTA Button — opens the modal ── */}
+        <button
+          id="order-cta-button"
+          data-offers-cta
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className={cn(
+            'flex min-h-[62px] w-full items-center justify-center gap-3 rounded-2xl px-4 text-[16px] font-extrabold tracking-wide shadow-xl transition-all active:scale-[0.99]',
+            dark
+              ? [
+                  'bg-gradient-to-b from-gold to-gold-dark text-charcoal',
+                  'shadow-[0_10px_28px_rgba(215,168,92,0.45)]',
+                  'hover:from-[#F0C97A] hover:to-gold',
+                ].join(' ')
+              : [
+                  'bg-teal text-white',
+                  'shadow-[0_10px_28px_rgba(15,118,110,0.4)]',
+                  'hover:bg-teal-dark',
+                ].join(' '),
+          )}
+        >
+          <span
+            className={cn(
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+              dark ? 'bg-teal-dark text-gold' : 'bg-white text-teal',
+            )}
+          >
+            <BadgeCheck className="h-[18px] w-[18px]" strokeWidth={2.25} />
+          </span>
+          <span className="text-right">
+            اطلب الآن — {selected.price.toLocaleString('en-US')} ريال
+            <span
+              className={cn(
+                'mt-0.5 block text-[12px] font-bold',
+                dark ? 'text-charcoal/65' : 'text-white/85',
+              )}
+            >
+              الدفع عند الاستلام
+            </span>
+          </span>
+        </button>
+
+        <div
+          className={cn(
+            'mt-1 flex flex-wrap items-center justify-center gap-4 text-[10.5px] font-bold sm:text-xs',
+            dark ? 'text-white/80' : 'text-charcoal/65',
+          )}
+        >
+          <div className="flex items-center gap-1.5">
+            <ShieldCheck className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-teal')} />
+            مصرح SFDA
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm">🇸🇦</span>
+            صنع في السعودية
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Truck className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-teal')} />
+            استرجاع 30 يوم
+          </div>
+        </div>
       </div>
 
-      <QuickOrderForm product={product} offer={selected} dark={dark} />
-
-      <div
-        className={cn(
-          'mt-2 flex flex-wrap items-center justify-center gap-4 text-[10.5px] font-bold sm:text-xs',
-          dark ? 'text-white/80' : 'text-charcoal/65',
-        )}
-      >
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-teal')} />
-          مصرح SFDA
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-sm">🇸🇦</span>
-          صنع في السعودية
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Truck className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-teal')} />
-          استرجاع 30 يوم
-        </div>
-      </div>
-    </div>
+      {/* Order form modal — rendered outside the div to avoid stacking context issues */}
+      <OrderFormModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        product={product}
+        offer={selected}
+      />
+    </>
   )
 }
