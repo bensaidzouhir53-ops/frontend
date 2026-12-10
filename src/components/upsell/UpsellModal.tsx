@@ -151,7 +151,9 @@ export default function UpsellModal() {
             ]
           : []),
       ],
-      event_id: order.order_id,
+      // Use the event_id sent to the backend (stored in nasama_order by order forms).
+      // This matches the CAPI event_id so Meta can deduplicate browser + server events.
+      event_id: order.event_id ?? order.order_id,
       order_id: order.order_id,
       phone: order.phone,
     })

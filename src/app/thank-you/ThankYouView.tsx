@@ -158,7 +158,9 @@ export default function ThankYouView({
         value: parsed.total ?? fallbackTotal ?? 0,
         content_ids: contents.map((item) => item.content_id),
         contents,
-        event_id: parsed.order_id,
+        // Use the event_id that was sent to the backend (stored in nasama_order by order forms).
+        // This matches the CAPI event_id so Meta can deduplicate browser + server events.
+        event_id: parsed.event_id ?? parsed.order_id,
         order_id: parsed.order_id,
         phone: parsed.phone,
       })

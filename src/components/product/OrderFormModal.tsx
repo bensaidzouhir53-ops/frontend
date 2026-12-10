@@ -165,7 +165,9 @@ export default function OrderFormModal({
           },
         ],
         order_id: purchaseId,
-        event_id: purchaseId,
+        // eventId was sent to the backend as body.event_id; CAPI fires with that same UUID.
+        // Using it here lets Meta deduplicate the browser + CAPI events into one Purchase.
+        event_id: eventId,
         phone: normalizedPhone,
       })
 
