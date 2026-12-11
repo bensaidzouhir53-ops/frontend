@@ -298,37 +298,39 @@ export default function UpsellModal() {
             </h2>
           </div>
 
-          {/* Product offer */}
-          <div className="px-5 py-5">
-            <div className="mb-4 overflow-hidden rounded-2xl bg-white shadow-sm">
-              {/* Big vertical portrait image */}
+          {/* Product offer — medium compact layout: image right, info left */}
+          <div className="p-4">
+            <div className="mb-3 flex gap-3 overflow-hidden rounded-2xl bg-white shadow-sm">
+              {/* Portrait image — fixed width, medium height */}
               {upsellImage && (
-                <div className="relative w-full" style={{ aspectRatio: '3/4' }}>
+                <div className="relative w-32 shrink-0 self-stretch overflow-hidden rounded-r-2xl">
                   <Image
                     src={upsellImage}
                     alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
                     fill
                     className="object-cover"
-                    sizes="(max-width: 384px) 100vw, 384px"
+                    sizes="128px"
                   />
-                  {/* Savings badge on image */}
-                  <div className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1.5 shadow-lg">
-                    <span className="text-xs font-extrabold text-white">وفّر {upsellSavings} ريال</span>
-                  </div>
                 </div>
               )}
-
-              {/* Product info below image */}
-              <div className="p-4">
-                <p className="text-sm font-bold leading-snug text-charcoal">
-                  {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-charcoal/60">
-                  {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
-                </p>
-                <div className="mt-3 flex items-center gap-3">
-                  <p className="text-2xl font-extrabold text-teal">{upsellPrice} ريال</p>
-                  <p className="text-sm text-charcoal/40 line-through">{upsellRegularPrice} ريال</p>
+              {/* Info */}
+              <div className="flex flex-1 flex-col justify-between py-3 pl-3">
+                <div>
+                  <p className="text-xs font-bold leading-snug text-charcoal line-clamp-3">
+                    {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-charcoal/55">
+                    {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
+                  </p>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="text-xl font-extrabold text-teal">{upsellPrice} ر.س</span>
+                  <span className="text-xs text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
+                  {upsellSavings > 0 && (
+                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                      -{upsellSavings} ر.س
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -338,7 +340,7 @@ export default function UpsellModal() {
               onClick={handleAccept}
               disabled={isAccepting || isDeclining}
               className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-extrabold text-white shadow-lg transition-all',
+                'flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-all',
                 isAccepting || isDeclining
                   ? 'cursor-not-allowed bg-charcoal/30'
                   : 'bg-teal shadow-teal/30 hover:bg-teal-dark active:scale-[0.98]',
@@ -346,7 +348,7 @@ export default function UpsellModal() {
             >
               {isAccepting ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   جاري الإضافة...
                 </>
               ) : (
@@ -358,7 +360,7 @@ export default function UpsellModal() {
             <button
               onClick={handleDecline}
               disabled={isAccepting || isDeclining}
-              className="mt-3 flex w-full items-center justify-center gap-1 py-2 text-xs text-charcoal/40 transition-colors hover:text-charcoal/60 disabled:cursor-not-allowed"
+              className="mt-2 flex w-full items-center justify-center gap-1 py-2 text-xs text-charcoal/40 transition-colors hover:text-charcoal/60 disabled:cursor-not-allowed"
             >
               {isDeclining ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
