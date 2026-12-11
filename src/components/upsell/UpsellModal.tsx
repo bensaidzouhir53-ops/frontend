@@ -299,14 +299,14 @@ export default function UpsellModal() {
           {/* Product offer — centered image, info below */}
           <div className="p-4">
             <div className="mb-3 overflow-hidden rounded-xl bg-white shadow-sm">
-              {/* Centered image */}
+              {/* Square centered image */}
               {upsellImage && (
-                <div className="relative mx-auto h-44 w-full overflow-hidden">
+                <div className="relative mx-auto aspect-square w-full overflow-hidden">
                   <Image
                     src={upsellImage}
                     alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
                     fill
-                    className="object-cover object-top"
+                    className="object-cover object-center"
                     sizes="(max-width: 384px) 92vw, 384px"
                   />
                 </div>
