@@ -1,49 +1,39 @@
-import { getProductBySlug } from '@/lib/products'
 import type { UpsellData } from '@/types'
 
-export const UPSELL_PRICE = 149
-export const UPSELL_OFFER_COUNTDOWN_SECONDS = 10
+export const UPSELL_PRICE = 99
+export const UPSELL_OFFER_COUNTDOWN_SECONDS = 30
+/** Milliseconds to wait after order success before showing the upsell popup. */
+export const UPSELL_DELAY_MS = 15_000
 
-export const UPSELL_CROSS_SELL: Record<string, string> = {
-  'herbal-lung-spray': 'molien-drops',
-  'molien-drops': 'herbal-lung-spray',
-  'breathdetox-mullein': 'herbal-lung-spray',
+/** The fixed upsell product shown after every order. */
+export const CIGARETTE_FILTER_UPSELL: UpsellData = {
+  product_slug: 'cigarette-filter',
+  name_ar: 'فلتر دخان السجائر بتصميم عملي يساعد على فلترة الدخان أثناء التدخين',
+  price: 99,
+  regular_price: 149,
+  offer_text: 'عرض خاص لعملاء نَفَس — أضفه لطلبك الحالي بسعر مخفض',
+  image: '/images/cigarette-filter-upsell.jpg',
 }
 
 export const UPSELL_OFFER_TEXT =
-  'أكمل روتينك التنفسي — عرض حصري لعملاء نَفَس فقط'
+  'عرض خاص لعملاء نَفَس — أضفه لطلبك الحالي بسعر مخفض'
 
 export const PENDING_UPSELL_STORAGE_KEY = 'nasama_pending_upsell'
 
-export function getUpsellOffer(
-  items: { product_slug: string }[],
-): UpsellData | null {
-  const ordered = new Set(items.map((item) => item.product_slug))
-
-  for (const slug of ordered) {
-    const upsellSlug = UPSELL_CROSS_SELL[slug]
-    if (!upsellSlug || ordered.has(upsellSlug)) continue
-
-    const product = getProductBySlug(upsellSlug)
-    if (!product) continue
-
-    return {
-      product_slug: upsellSlug,
-      name_ar: product.cardTitleAr ?? product.nameAr,
-      price: UPSELL_PRICE,
-      offer_text: UPSELL_OFFER_TEXT,
-    }
-  }
-
-  return null
-}
-
 export function storePendingUpsell(upsell: UpsellData): void {
-  sessionStorage.setItem(PENDING_UPSELL_STORAGE_KEY, JSON.stringify(upsell))
+  try {
+    sessionStorage.setItem(PENDING_UPSELL_STORAGE_KEY, JSON.stringify(upsell))
+  } catch {
+    // sessionStorage unavailable (SSR / private mode)
+  }
 }
 
 export function clearPendingUpsell(): void {
-  sessionStorage.removeItem(PENDING_UPSELL_STORAGE_KEY)
+  try {
+    sessionStorage.removeItem(PENDING_UPSELL_STORAGE_KEY)
+  } catch {
+    // ignore
+  }
 }
 
 export function readPendingUpsell(): UpsellData | null {

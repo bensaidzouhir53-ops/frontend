@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCartStore } from '@/store/cartStore'
-import { clearPendingUpsell, readPendingUpsell } from '@/lib/upsell'
+import { clearPendingUpsell, readPendingUpsell, UPSELL_DELAY_MS } from '@/lib/upsell'
 
 function orderAlreadyHasUpsell(): boolean {
   try {
@@ -24,7 +24,7 @@ function hasPendingOrder(): boolean {
   }
 }
 
-/** Restores the upsell modal after refresh if checkout completed but thank-you not reached yet. */
+/** Shows the upsell popup 15 seconds after the customer lands on thank-you. */
 export default function UpsellDelayedTrigger() {
   const pathname = usePathname()
   const openUpsell = useCartStore((state) => state.openUpsell)
@@ -42,7 +42,17 @@ export default function UpsellDelayedTrigger() {
       scheduleUpsell(stored)
     }
 
-    openUpsell(stored)
+    // Wait 15 seconds then show the upsell popup
+    const timer = setTimeout(() => {
+      // Re-check in case the order was updated or modal already open
+      if (!orderAlreadyHasUpsell()) {
+        openUpsell(stored)
+      } else {
+        clearPendingUpsell()
+      }
+    }, UPSELL_DELAY_MS)
+
+    return () => clearTimeout(timer)
   }, [pathname, pendingUpsell, isUpsellOpen, openUpsell, scheduleUpsell])
 
   return null

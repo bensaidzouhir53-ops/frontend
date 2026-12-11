@@ -192,18 +192,19 @@ export default function UpsellModal() {
         })
 
         const upsellProductData = getProductBySlug(upsellProduct.product_slug)
-        const newTotal = order.total + UPSELL_PRICE
+        const thisUpsellPrice = upsellProduct.price ?? UPSELL_PRICE
+        const newTotal = order.total + thisUpsellPrice
         sessionStorage.setItem(
           'nasama_order',
           JSON.stringify({
             ...order,
-            upsell_total: (order.upsell_total ?? 0) + UPSELL_PRICE,
+            upsell_total: (order.upsell_total ?? 0) + thisUpsellPrice,
             total: newTotal,
             upsell_item: {
               slug: upsellProduct.product_slug,
               name_ar: upsellProduct.name_ar,
-              price: UPSELL_PRICE,
-              image: upsellProductData?.image,
+              price: thisUpsellPrice,
+              image: upsellProduct.image ?? upsellProductData?.image,
             },
           }),
         )
@@ -248,13 +249,12 @@ export default function UpsellModal() {
   }
 
   const progressPct = (secondsLeft / UPSELL_OFFER_COUNTDOWN_SECONDS) * 100
-  const upsellImage = upsellProduct
-    ? getProductBySlug(upsellProduct.product_slug)?.image
-    : undefined
-  const upsellRegularPrice = upsellProduct
-    ? getOffersForProduct(upsellProduct.product_slug)[0]?.price ?? 169
-    : 169
-  const upsellSavings = Math.max(upsellRegularPrice - UPSELL_PRICE, 0)
+  const upsellImage = upsellProduct?.image
+    ?? (upsellProduct ? getProductBySlug(upsellProduct.product_slug)?.image : undefined)
+  const upsellPrice = upsellProduct?.price ?? UPSELL_PRICE
+  const upsellRegularPrice = upsellProduct?.regular_price
+    ?? (upsellProduct ? getOffersForProduct(upsellProduct.product_slug)[0]?.price ?? 169 : 169)
+  const upsellSavings = Math.max(upsellRegularPrice - upsellPrice, 0)
 
   return (
     <Dialog.Root
@@ -327,7 +327,7 @@ export default function UpsellModal() {
                 <div>
                   <p className="text-xs text-charcoal/50 line-through">{upsellRegularPrice} ريال</p>
                   <p className="text-2xl font-extrabold text-teal">
-                    {UPSELL_PRICE} ريال فقط
+                    {upsellPrice} ريال فقط
                   </p>
                 </div>
                 <div className="rounded-full bg-gold px-3 py-1.5">
@@ -355,7 +355,7 @@ export default function UpsellModal() {
                   جاري الإضافة...
                 </>
               ) : (
-                <>أضفه الآن بـ {UPSELL_PRICE} ريال فقط</>
+                <>أضفه الآن بـ {upsellPrice} ريال فقط</>
               )}
             </button>
 

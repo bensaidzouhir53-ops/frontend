@@ -74,6 +74,8 @@ export interface UpsellData {
   name_ar: string
   price: number
   offer_text: string
+  image?: string
+  regular_price?: number
 }
 
 export interface CartState {

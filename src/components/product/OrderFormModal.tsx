@@ -19,6 +19,7 @@ import {
 import type { Offer, Product } from '@/types'
 import { createOrder } from '@/lib/api'
 import { buildThankYouPath } from '@/lib/thankYouPath'
+import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
 import {
   captureAttribution,
   generateEventId,
@@ -196,7 +197,7 @@ export default function OrderFormModal({
           created_at: new Date().toISOString(),
         }),
       )
-      sessionStorage.removeItem('nasama_pending_upsell')
+      storePendingUpsell(CIGARETTE_FILTER_UPSELL)
       router.push(
         buildThankYouPath({
           orderNumber: response.order_number,
