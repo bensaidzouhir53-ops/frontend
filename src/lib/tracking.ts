@@ -1294,6 +1294,10 @@ export function trackPurchaseOnce(
     if (_purchaseOrdersFired.has(orderId)) return false
   }
   _purchaseOrdersFired.add(orderId)
-  trackPurchase({ ...props, event_id: orderId, order_id: orderId })
+  // Preserve props.event_id when provided — it matches the UUID sent to the backend
+  // as body.event_id, which CAPI also uses. Sharing it allows Meta to deduplicate
+  // the browser pixel event and the CAPI event into a single Purchase.
+  // Fall back to orderId only when no event_id was passed.
+  trackPurchase({ ...props, event_id: props.event_id ?? orderId, order_id: orderId })
   return true
 }
