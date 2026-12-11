@@ -266,7 +266,7 @@ export default function UpsellModal() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
         <Dialog.Content
-          className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xs overflow-hidden rounded-2xl bg-ivory shadow-2xl outline-none sm:left-1/2 sm:top-1/2 sm:inset-x-auto sm:bottom-auto sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2"
+          className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-ivory shadow-2xl outline-none"
           dir="rtl"
           aria-describedby="upsell-description"
           onEscapeKeyDown={(e) => e.preventDefault()}
@@ -296,35 +296,35 @@ export default function UpsellModal() {
             <h2 className="mt-0.5 text-sm font-extrabold">🎁 أضفه الآن قبل انتهاء الطلب!</h2>
           </div>
 
-          {/* Product offer — horizontal: image right, info left */}
-          <div className="p-3">
-            <div className="mb-2.5 flex gap-2.5 overflow-hidden rounded-xl bg-white shadow-sm">
-              {/* Portrait image */}
+          {/* Product offer — centered image, info below */}
+          <div className="p-4">
+            <div className="mb-3 overflow-hidden rounded-xl bg-white shadow-sm">
+              {/* Centered image */}
               {upsellImage && (
-                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-r-xl">
+                <div className="relative mx-auto h-44 w-full overflow-hidden">
                   <Image
                     src={upsellImage}
                     alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
                     fill
-                    className="object-cover"
-                    sizes="80px"
+                    className="object-cover object-top"
+                    sizes="(max-width: 384px) 92vw, 384px"
                   />
                 </div>
               )}
-              {/* Info */}
-              <div className="flex flex-1 flex-col justify-center py-2 pl-2">
-                <p className="text-xs font-bold leading-snug text-charcoal line-clamp-2">
+              {/* Info below image */}
+              <div className="px-4 pb-4 pt-3 text-center">
+                <p className="text-sm font-bold leading-snug text-charcoal line-clamp-2">
                   {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
                 </p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-charcoal/50 line-clamp-1">
+                <p className="mt-1 text-xs leading-relaxed text-charcoal/50">
                   {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
                 </p>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  <span className="text-base font-extrabold text-teal">{upsellPrice} ر.س</span>
-                  <span className="text-[10px] text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
+                <div className="mt-2 flex items-center justify-center gap-2">
+                  <span className="text-xl font-extrabold text-teal">{upsellPrice} ر.س</span>
+                  <span className="text-xs text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
                   {upsellSavings > 0 && (
-                    <span className="rounded-full bg-gold/20 px-1.5 py-0.5 text-[9px] font-extrabold text-gold-dark">
-                      -{upsellSavings}
+                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                      وفّر {upsellSavings} ر.س
                     </span>
                   )}
                 </div>
