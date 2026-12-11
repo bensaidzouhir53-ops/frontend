@@ -331,15 +331,15 @@ export default function UpsellModal() {
               </div>
             </div>
 
-            {/* Accept button */}
+            {/* Accept button — green */}
             <button
               onClick={handleAccept}
               disabled={isAccepting || isDeclining}
               className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-extrabold text-white shadow-md transition-all',
+                'flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-extrabold text-white shadow-md transition-all active:scale-[0.98]',
                 isAccepting || isDeclining
                   ? 'cursor-not-allowed bg-charcoal/30'
-                  : 'bg-teal shadow-teal/30 active:scale-[0.98]',
+                  : 'bg-green-500 shadow-green-500/30 hover:bg-green-600',
               )}
             >
               {isAccepting ? (
@@ -348,20 +348,25 @@ export default function UpsellModal() {
                   جاري الإضافة...
                 </>
               ) : (
-                <>أضفه الآن بـ {upsellPrice} ريال فقط</>
+                <>✅ أضفه الآن بـ {upsellPrice} ريال فقط</>
               )}
             </button>
 
-            {/* Decline */}
+            {/* Decline button — red */}
             <button
               onClick={handleDecline}
               disabled={isAccepting || isDeclining}
-              className="mt-1.5 flex w-full items-center justify-center gap-1 py-2 text-xs text-charcoal/40 transition-colors hover:text-charcoal/60 disabled:cursor-not-allowed"
+              className={cn(
+                'mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-md transition-all active:scale-[0.98]',
+                isAccepting || isDeclining
+                  ? 'cursor-not-allowed bg-charcoal/30'
+                  : 'bg-red-500 shadow-red-500/20 hover:bg-red-600',
+              )}
             >
               {isDeclining ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               )}
               لا شكراً، سأكمل الطلب بدونه
             </button>
