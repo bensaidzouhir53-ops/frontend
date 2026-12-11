@@ -300,40 +300,35 @@ export default function UpsellModal() {
 
           {/* Product offer */}
           <div className="px-5 py-5">
-            <div className="mb-4 rounded-2xl bg-white p-4 shadow-sm">
-              <div className="mb-3 flex items-start gap-3">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-mist">
-                  {upsellImage ? (
-                    <Image
-                      src={upsellImage}
-                      alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : null}
+            <div className="mb-4 overflow-hidden rounded-2xl bg-white shadow-sm">
+              {/* Big vertical portrait image */}
+              {upsellImage && (
+                <div className="relative w-full" style={{ aspectRatio: '3/4' }}>
+                  <Image
+                    src={upsellImage}
+                    alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 384px) 100vw, 384px"
+                  />
+                  {/* Savings badge on image */}
+                  <div className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1.5 shadow-lg">
+                    <span className="text-xs font-extrabold text-white">وفّر {upsellSavings} ريال</span>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="text-sm font-bold leading-snug text-charcoal">
-                    {upsellProduct?.name_ar ?? 'بخاخ تنظيف الجيوب الأنفية'}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-charcoal/60">
-                    {upsellProduct?.offer_text ??
-                      'أكمل روتينك التنفسي — عرض حصري لعملاء نَفَس فقط'}
-                  </p>
-                </div>
-              </div>
+              )}
 
-              <div className="flex items-center justify-between rounded-xl bg-gold/10 px-4 py-3">
-                <div>
-                  <p className="text-xs text-charcoal/50 line-through">{upsellRegularPrice} ريال</p>
-                  <p className="text-2xl font-extrabold text-teal">
-                    {upsellPrice} ريال فقط
-                  </p>
-                </div>
-                <div className="rounded-full bg-gold px-3 py-1.5">
-                  <span className="text-xs font-extrabold text-white">
-                    وفّر {upsellSavings} ريال
-                  </span>
+              {/* Product info below image */}
+              <div className="p-4">
+                <p className="text-sm font-bold leading-snug text-charcoal">
+                  {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal/60">
+                  {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <p className="text-2xl font-extrabold text-teal">{upsellPrice} ريال</p>
+                  <p className="text-sm text-charcoal/40 line-through">{upsellRegularPrice} ريال</p>
                 </div>
               </div>
             </div>

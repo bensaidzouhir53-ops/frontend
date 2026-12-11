@@ -1,9 +1,9 @@
 import type { UpsellData } from '@/types'
 
 export const UPSELL_PRICE = 99
-export const UPSELL_OFFER_COUNTDOWN_SECONDS = 30
+export const UPSELL_OFFER_COUNTDOWN_SECONDS = 15
 /** Milliseconds to wait after order success before showing the upsell popup. */
-export const UPSELL_DELAY_MS = 15_000
+export const UPSELL_DELAY_MS = 0
 
 /** The fixed upsell product shown after every order. */
 export const CIGARETTE_FILTER_UPSELL: UpsellData = {

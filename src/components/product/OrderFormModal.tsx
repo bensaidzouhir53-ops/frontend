@@ -197,12 +197,10 @@ export default function OrderFormModal({
         }),
       )
       storePendingUpsell(CIGARETTE_FILTER_UPSELL)
-      // Close order form immediately, then show upsell after 15 seconds on this page.
+      // Close order form then immediately open upsell.
       // UpsellModal navigates to thank-you after accept/decline.
       onClose()
-      setTimeout(() => {
-        openUpsell(CIGARETTE_FILTER_UPSELL)
-      }, 15_000)
+      openUpsell(CIGARETTE_FILTER_UPSELL)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'حدث خطأ، يرجى المحاولة مجدداً'
       setServerError(message)
