@@ -298,32 +298,30 @@ export default function UpsellModal() {
             </h2>
           </div>
 
-          {/* Product offer — medium compact layout: image right, info left */}
+          {/* Product offer — centered image, title below */}
           <div className="p-4">
-            <div className="mb-3 flex gap-3 overflow-hidden rounded-2xl bg-white shadow-sm">
-              {/* Portrait image — fixed width, medium height */}
+            <div className="mb-3 overflow-hidden rounded-2xl bg-white shadow-sm">
+              {/* Centered portrait image */}
               {upsellImage && (
-                <div className="relative w-32 shrink-0 self-stretch overflow-hidden rounded-r-2xl">
+                <div className="relative mx-auto h-48 w-40 overflow-hidden">
                   <Image
                     src={upsellImage}
                     alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
                     fill
                     className="object-cover"
-                    sizes="128px"
+                    sizes="160px"
                   />
                 </div>
               )}
-              {/* Info */}
-              <div className="flex flex-1 flex-col justify-between py-3 pl-3">
-                <div>
-                  <p className="text-xs font-bold leading-snug text-charcoal line-clamp-3">
-                    {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-charcoal/55">
-                    {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
-                  </p>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
+              {/* Info below image */}
+              <div className="px-4 pb-4 pt-3 text-center">
+                <p className="text-sm font-bold leading-snug text-charcoal line-clamp-3">
+                  {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-charcoal/55">
+                  {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
+                </p>
+                <div className="mt-2 flex items-center justify-center gap-2">
                   <span className="text-xl font-extrabold text-teal">{upsellPrice} ر.س</span>
                   <span className="text-xs text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
                   {upsellSavings > 0 && (
