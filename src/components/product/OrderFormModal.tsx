@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,8 +16,8 @@ import {
   X,
 } from 'lucide-react'
 import type { Offer, Product } from '@/types'
+import { useCartStore } from '@/store/cartStore'
 import { createOrder } from '@/lib/api'
-import { buildThankYouPath } from '@/lib/thankYouPath'
 import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
 import {
   captureAttribution,
@@ -50,10 +49,10 @@ export default function OrderFormModal({
   product,
   offer,
 }: OrderFormModalProps) {
-  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const submitLockRef = useRef(false)
+  const openUpsell = useCartStore((state) => state.openUpsell)
 
   const {
     register,
@@ -198,14 +197,12 @@ export default function OrderFormModal({
         }),
       )
       storePendingUpsell(CIGARETTE_FILTER_UPSELL)
-      router.push(
-        buildThankYouPath({
-          orderNumber: response.order_number,
-          total: response.total,
-          name: data.name,
-          phone: normalizedPhone,
-        }),
-      )
+      // Close order form immediately, then show upsell after 15 seconds on this page.
+      // UpsellModal navigates to thank-you after accept/decline.
+      onClose()
+      setTimeout(() => {
+        openUpsell(CIGARETTE_FILTER_UPSELL)
+      }, 15_000)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'حدث خطأ، يرجى المحاولة مجدداً'
       setServerError(message)
