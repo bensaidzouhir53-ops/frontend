@@ -13,6 +13,10 @@ import { fetchTrackingConfigFromBackend, getMetaPixelIds } from '@/lib/pixel-con
 import { getCanonicalSnapPixelId } from '@/lib/snap-pixel'
 import { getPublicSiteUrl } from '@/lib/site-url'
 import './globals.css'
+import dynamic from 'next/dynamic'
+
+const UpsellModal = dynamic(() => import('@/components/upsell/UpsellModal'), { ssr: false })
+const UpsellDelayedTrigger = dynamic(() => import('@/components/upsell/UpsellDelayedTrigger'), { ssr: false })
 
 // Storefront pages are built from static product data. Re-render (ISR) at most
 // every 5 minutes so pages are served from cache instead of rendered per-request.
@@ -103,6 +107,8 @@ export default async function RootLayout({
         <main>{children}</main>
         <Footer />
         <PixelInit config={pixelConfig} />
+        <UpsellModal />
+        <UpsellDelayedTrigger />
       </body>
     </html>
   )
