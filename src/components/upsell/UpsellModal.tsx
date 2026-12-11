@@ -266,7 +266,7 @@ export default function UpsellModal() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-ivory shadow-2xl outline-none"
+          className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xs overflow-hidden rounded-2xl bg-ivory shadow-2xl outline-none sm:left-1/2 sm:top-1/2 sm:inset-x-auto sm:bottom-auto sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2"
           dir="rtl"
           aria-describedby="upsell-description"
           onEscapeKeyDown={(e) => e.preventDefault()}
@@ -278,55 +278,53 @@ export default function UpsellModal() {
           </Dialog.Description>
 
           {/* Countdown progress bar */}
-          <div className="h-1.5 w-full bg-sage/30">
+          <div className="h-1 w-full bg-sage/30">
             <div
               className="h-full bg-gold transition-all duration-1000 ease-linear"
               style={{ width: `${progressPct}%` }}
             />
           </div>
 
-          {/* Header */}
-          <div className="relative bg-gradient-teal px-5 py-5 text-center text-white">
-            <div className="mb-2 flex items-center justify-center gap-2">
-              <Clock className="h-4 w-4 text-gold" />
-              <span className="text-sm font-bold text-gold">
-                عرض خاص ينتهي خلال {secondsLeft} ثانية
+          {/* Header — compact */}
+          <div className="bg-gradient-teal px-4 py-2.5 text-center text-white">
+            <div className="flex items-center justify-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-gold" />
+              <span className="text-xs font-bold text-gold">
+                عرض ينتهي خلال {secondsLeft} ثانية
               </span>
             </div>
-            <h2 className="text-xl font-extrabold">
-              🎁 أضفه الآن قبل انتهاء الطلب!
-            </h2>
+            <h2 className="mt-0.5 text-sm font-extrabold">🎁 أضفه الآن قبل انتهاء الطلب!</h2>
           </div>
 
-          {/* Product offer — centered image, title below */}
-          <div className="p-4">
-            <div className="mb-3 overflow-hidden rounded-2xl bg-white shadow-sm">
-              {/* Centered portrait image */}
+          {/* Product offer — horizontal: image right, info left */}
+          <div className="p-3">
+            <div className="mb-2.5 flex gap-2.5 overflow-hidden rounded-xl bg-white shadow-sm">
+              {/* Portrait image */}
               {upsellImage && (
-                <div className="relative mx-auto h-48 w-40 overflow-hidden">
+                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-r-xl">
                   <Image
                     src={upsellImage}
                     alt={upsellProduct?.name_ar ?? 'منتج إضافي'}
                     fill
                     className="object-cover"
-                    sizes="160px"
+                    sizes="80px"
                   />
                 </div>
               )}
-              {/* Info below image */}
-              <div className="px-4 pb-4 pt-3 text-center">
-                <p className="text-sm font-bold leading-snug text-charcoal line-clamp-3">
+              {/* Info */}
+              <div className="flex flex-1 flex-col justify-center py-2 pl-2">
+                <p className="text-xs font-bold leading-snug text-charcoal line-clamp-2">
                   {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-charcoal/55">
+                <p className="mt-0.5 text-[10px] leading-relaxed text-charcoal/50 line-clamp-1">
                   {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
                 </p>
-                <div className="mt-2 flex items-center justify-center gap-2">
-                  <span className="text-xl font-extrabold text-teal">{upsellPrice} ر.س</span>
-                  <span className="text-xs text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <span className="text-base font-extrabold text-teal">{upsellPrice} ر.س</span>
+                  <span className="text-[10px] text-charcoal/40 line-through">{upsellRegularPrice} ر.س</span>
                   {upsellSavings > 0 && (
-                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
-                      -{upsellSavings} ر.س
+                    <span className="rounded-full bg-gold/20 px-1.5 py-0.5 text-[9px] font-extrabold text-gold-dark">
+                      -{upsellSavings}
                     </span>
                   )}
                 </div>
@@ -338,10 +336,10 @@ export default function UpsellModal() {
               onClick={handleAccept}
               disabled={isAccepting || isDeclining}
               className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-all',
+                'flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-extrabold text-white shadow-md transition-all',
                 isAccepting || isDeclining
                   ? 'cursor-not-allowed bg-charcoal/30'
-                  : 'bg-teal shadow-teal/30 hover:bg-teal-dark active:scale-[0.98]',
+                  : 'bg-teal shadow-teal/30 active:scale-[0.98]',
               )}
             >
               {isAccepting ? (
@@ -358,12 +356,12 @@ export default function UpsellModal() {
             <button
               onClick={handleDecline}
               disabled={isAccepting || isDeclining}
-              className="mt-2 flex w-full items-center justify-center gap-1 py-2 text-xs text-charcoal/40 transition-colors hover:text-charcoal/60 disabled:cursor-not-allowed"
+              className="mt-1.5 flex w-full items-center justify-center gap-1 py-2 text-xs text-charcoal/40 transition-colors hover:text-charcoal/60 disabled:cursor-not-allowed"
             >
               {isDeclining ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3 w-3" />
               )}
               لا شكراً، سأكمل الطلب بدونه
             </button>
