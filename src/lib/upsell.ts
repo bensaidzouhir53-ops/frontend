@@ -8,10 +8,10 @@ export const UPSELL_DELAY_MS = 0
 /** The fixed upsell product shown after every order. */
 export const CIGARETTE_FILTER_UPSELL: UpsellData = {
   product_slug: 'cigarette-filter',
-  name_ar: 'فلتر دخان السجائر بتصميم عملي يساعد على فلترة الدخان أثناء التدخين',
+  name_ar: 'منفضة سجائر للسيارة تجمع الرماد وتخلي سيارتك أرتب',
   price: 99,
   regular_price: 149,
-  offer_text: 'يُقلّل الضرر ويُنقّي الدخان من الشوائب والقطران — استمتع بتجربة تدخين أنظف وأخف على رئتيك مع كل سيجارة 🚬✨',
+  offer_text: 'رماد السجائر في سيارتك؟ هذي المنفضة تجمعه تلقائياً وما تحتاج تدور على مكان ترمي فيه — سيارتك تبقى نظيفة وانت مرتاح البال 🚗✨',
   image: '/images/cigarette-filter-upsell.jpg',
 }
 
