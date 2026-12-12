@@ -1,7 +1,7 @@
 import type { UpsellData } from '@/types'
 
 export const UPSELL_PRICE = 99
-export const UPSELL_OFFER_COUNTDOWN_SECONDS = 15
+export const UPSELL_OFFER_COUNTDOWN_SECONDS = 25
 /** Milliseconds to wait after order success before showing the upsell popup. */
 export const UPSELL_DELAY_MS = 0
 
@@ -11,12 +11,12 @@ export const CIGARETTE_FILTER_UPSELL: UpsellData = {
   name_ar: 'فلتر دخان السجائر بتصميم عملي يساعد على فلترة الدخان أثناء التدخين',
   price: 99,
   regular_price: 149,
-  offer_text: 'عرض خاص لعملاء نَفَس — أضفه لطلبك الحالي بسعر مخفض',
+  offer_text: 'يُقلّل الضرر ويُنقّي الدخان من الشوائب والقطران — استمتع بتجربة تدخين أنظف وأخف على رئتيك مع كل سيجارة 🚬✨',
   image: '/images/cigarette-filter-upsell.jpg',
 }
 
 export const UPSELL_OFFER_TEXT =
-  'عرض خاص لعملاء نَفَس — أضفه لطلبك الحالي بسعر مخفض'
+  'يُقلّل الضرر ويُنقّي الدخان من الشوائب والقطران — استمتع بتجربة تدخين أنظف وأخف على رئتيك مع كل سيجارة 🚬✨'
 
 export const PENDING_UPSELL_STORAGE_KEY = 'nasama_pending_upsell'
 
