@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BadgeCheck, ShieldCheck, Truck } from 'lucide-react'
+import { BadgeCheck, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react'
 import type { Product, Offer } from '@/types'
 import {
   getOffersForProduct,
@@ -345,6 +345,31 @@ function OfferCard({
                   dark={dark}
                 />
               ))}
+            </div>
+          )}
+
+          {/* Free gift banner */}
+          {offer.giftCount && offer.giftCount > 0 && (
+            <div
+              className={cn(
+                'mt-2 flex items-center gap-2 rounded-lg border px-2.5 py-1.5',
+                selected
+                  ? 'border-gold/50 bg-gold/10'
+                  : 'border-gold/30 bg-gold/5',
+              )}
+            >
+              <div className="flex shrink-0 items-center justify-center rounded-md bg-gold/20 p-1">
+                <Gift className="h-3.5 w-3.5 text-gold-dark" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-extrabold leading-tight text-gold-dark sm:text-xs">
+                  {offer.giftLabel ?? (offer.giftCount === 1 ? '🎁 صندوق مفاجأة مجاناً' : `🎁 ${offer.giftCount} صناديق مفاجأة مجاناً`)}
+                </p>
+                <p className="text-[9px] text-charcoal/50 sm:text-[10px]">
+                  هدية مع كل طلب — قيمتها تُضاف تلقائياً
+                </p>
+              </div>
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold/70" />
             </div>
           )}
 

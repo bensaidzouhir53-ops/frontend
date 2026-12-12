@@ -61,6 +61,10 @@ export interface Offer {
   isBestValue?: boolean
   /** Total bottles/units the customer receives (e.g. BOGO: tier 2 → 4 units) */
   totalUnits?: number
+  /** Number of free gift boxes included with this offer */
+  giftCount?: number
+  /** Label shown on the gift banner (default: صندوق غامض مجاناً) */
+  giftLabel?: string
 }
 
 export interface CartItem {

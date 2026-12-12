@@ -282,19 +282,25 @@ export const HERBAL_LUNG_SPRAY_OFFERS: Offer[] = [
 export const MOLIEN_DROPS_OFFERS: Offer[] = HERBAL_LUNG_SPRAY_OFFERS.map((offer, index) => ({
   ...offer,
   volumeLabel: ['(60) مل', '(120) مل', '(180) مل'][index],
-  price: [189, 279, 379][index],
+  price: [189, 299, 399][index],
   ...(offer.qty === 2
     ? {
-        savings: 99,
-        percentOff: 26,
+        savings: 79,
+        percentOff: 21,
+        giftCount: 1,
+        giftLabel: '🎁 صندوق مفاجأة مجاناً',
+        cardSubtitle:
+          'علبتان + صندوق مفاجأة هدية مجانية. شهرين يثبّتون فيهم النتيجة: البلغم يقل، الصدر ينشرح، والكتمة ما ترجع.',
       }
     : {}),
   ...(offer.qty === 3
     ? {
-        savings: 188,
-        percentOff: 33,
+        savings: 168,
+        percentOff: 30,
+        giftCount: 2,
+        giftLabel: '🎁 صندوقان مفاجأة مجاناً',
         cardSubtitle:
-          'أقل سعر للعبوة (126 ر.س). اللي يكملون الكورس الكامل يودّعون الكتمة والبلغم للأبد.',
+          '3 علب + صندوقان هدية مجانيان. أقل سعر للعبوة (133 ر.س). اللي يكملون الكورس الكامل يودّعون الكتمة والبلغم للأبد.',
       }
     : {}),
 }))
