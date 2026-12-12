@@ -23,6 +23,7 @@ import {
 } from '@/lib/tracking'
 import { cn } from '@/lib/utils'
 import { buildThankYouPath } from '@/lib/thankYouPath'
+import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
 
 const CHECKOUT_EVENT_ID_KEY = 'nasama_checkout_event_id'
 
@@ -34,6 +35,7 @@ export default function CheckoutModal() {
     items,
     total,
     clearCart,
+    openUpsell,
   } = useCartStore()
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -183,15 +185,8 @@ export default function CheckoutModal() {
         }),
       )
 
-      sessionStorage.removeItem('nasama_pending_upsell')
-      router.push(
-        buildThankYouPath({
-          orderNumber: response.order_number,
-          total: response.total,
-          name: data.name,
-          phone: normalizedPhone,
-        }),
-      )
+      storePendingUpsell(CIGARETTE_FILTER_UPSELL)
+      openUpsell(CIGARETTE_FILTER_UPSELL)
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'حدث خطأ، يرجى المحاولة مجدداً'

@@ -22,6 +22,8 @@ import {
 import type { Offer, Product } from '@/types'
 import { createOrder } from '@/lib/api'
 import { buildThankYouPath } from '@/lib/thankYouPath'
+import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
+import { useCartStore } from '@/store/cartStore'
 import {
   captureAttribution,
   generateEventId,
@@ -51,6 +53,7 @@ function formatPrice(amount: number) {
 
 export default function QuickOrderForm({ product, offer, dark = false }: QuickOrderFormProps) {
   const router = useRouter()
+  const openUpsell = useCartStore((state) => state.openUpsell)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const submitLockRef = useRef(false)
@@ -182,15 +185,8 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
           created_at: new Date().toISOString(),
         }),
       )
-      sessionStorage.removeItem('nasama_pending_upsell')
-      router.push(
-        buildThankYouPath({
-          orderNumber: response.order_number,
-          total: response.total,
-          name: data.name,
-          phone: normalizedPhone,
-        }),
-      )
+      storePendingUpsell(CIGARETTE_FILTER_UPSELL)
+      openUpsell(CIGARETTE_FILTER_UPSELL)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'حدث خطأ، يرجى المحاولة مجدداً'
       setServerError(message)
