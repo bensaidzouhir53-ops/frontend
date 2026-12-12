@@ -348,28 +348,47 @@ function OfferCard({
             </div>
           )}
 
-          {/* Free gift banner */}
+          {/* Mystery gift banner */}
           {offer.giftCount && offer.giftCount > 0 && (
             <div
               className={cn(
                 'mt-2 flex items-center gap-2 rounded-lg border px-2.5 py-1.5',
-                selected
-                  ? 'border-gold/50 bg-gold/10'
-                  : 'border-gold/30 bg-gold/5',
+                dark
+                  ? selected
+                    ? 'border-gold/60 bg-gold/15'
+                    : 'border-gold/35 bg-gold/8'
+                  : selected
+                    ? 'border-teal/50 bg-teal/8'
+                    : 'border-teal/25 bg-teal/[0.04]',
               )}
             >
-              <div className="flex shrink-0 items-center justify-center rounded-md bg-gold/20 p-1">
-                <Gift className="h-3.5 w-3.5 text-gold-dark" />
+              <div
+                className={cn(
+                  'flex shrink-0 items-center justify-center rounded-md p-1',
+                  dark ? 'bg-gold/25' : 'bg-teal/10',
+                )}
+              >
+                <Gift className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-teal')} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-extrabold leading-tight text-gold-dark sm:text-xs">
-                  {offer.giftLabel ?? (offer.giftCount === 1 ? '🎁 صندوق مفاجأة مجاناً' : `🎁 ${offer.giftCount} صناديق مفاجأة مجاناً`)}
+                <p
+                  className={cn(
+                    'text-[11px] font-extrabold leading-tight sm:text-xs',
+                    dark ? 'text-gold' : 'text-teal-dark',
+                  )}
+                >
+                  {offer.giftCount === 1 ? '🎁 صندوق غامض مجاناً' : `🎁 صندوقان غامضان مجاناً`}
                 </p>
-                <p className="text-[9px] text-charcoal/50 sm:text-[10px]">
-                  هدية مع كل طلب — قيمتها تُضاف تلقائياً
+                <p
+                  className={cn(
+                    'text-[9px] sm:text-[10px]',
+                    dark ? 'text-white/50' : 'text-charcoal/45',
+                  )}
+                >
+                  ما تعرف ش وش فيه — بس ستعجبك 👀
                 </p>
               </div>
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold/70" />
+              <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
             </div>
           )}
 
