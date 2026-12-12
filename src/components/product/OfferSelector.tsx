@@ -377,7 +377,7 @@ function OfferCard({
                     dark ? 'text-gold' : 'text-teal-dark',
                   )}
                 >
-                  {offer.giftCount === 1 ? '🎁 صندوق غامض مجاناً' : `🎁 صندوقان غامضان مجاناً`}
+                  {offer.giftCount === 1 ? '🎁 صندوق غامض — هدية مجانية' : `🎁 صندوقان غامضان — هديتان مجانيتان`}
                 </p>
                 <p
                   className={cn(
@@ -385,7 +385,7 @@ function OfferCard({
                     dark ? 'text-white/50' : 'text-charcoal/45',
                   )}
                 >
-                  ما تعرف ش وش فيه — بس ستعجبك 👀
+                  ما تدري وش فيه — بس راح تعجبك 👀
                 </p>
               </div>
               <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
