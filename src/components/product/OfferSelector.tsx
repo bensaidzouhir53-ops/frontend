@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BadgeCheck, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react'
+import { BadgeCheck, Flame, Gift, ShieldCheck, Sparkles, Timer, Truck, TriangleAlert } from 'lucide-react'
 import type { Product, Offer } from '@/types'
 import {
   getOffersForProduct,
@@ -505,26 +505,54 @@ function FreeShippingBanner({ productSlug, dark = false }: { productSlug: string
 
 function OfferStockUrgency({ dark = false }: { dark?: boolean }) {
   return (
-    <div
-      className={cn(
-        'mt-3 flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5',
-        dark ? 'border-red-400/30 bg-red-500/10' : 'border-red-200/80 bg-red-50/90',
-      )}
-      role="status"
-      aria-live="polite"
-    >
-      <span className="relative flex h-2.5 w-2.5 shrink-0">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-80" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
-      </span>
-      <p
+    <div className="mt-3 space-y-2">
+      {/* Stock scarcity */}
+      <div
         className={cn(
-          'text-[13px] font-extrabold leading-snug sm:text-sm',
-          dark ? 'text-red-300' : 'text-red-600',
+          'flex items-center gap-2.5 rounded-xl border px-3 py-2.5',
+          dark ? 'border-red-400/30 bg-red-500/10' : 'border-red-200 bg-red-50',
         )}
+        role="status"
+        aria-live="polite"
       >
-        أوشكت تخلص — الكمية على آخرها!
-      </p>
+        <div className={cn('flex shrink-0 items-center justify-center rounded-lg p-1.5', dark ? 'bg-red-500/20' : 'bg-red-100')}>
+          <TriangleAlert className={cn('h-3.5 w-3.5', dark ? 'text-red-400' : 'text-red-600')} />
+        </div>
+        <div className="flex-1">
+          <p className={cn('text-[12px] font-extrabold leading-tight sm:text-[13px]', dark ? 'text-red-300' : 'text-red-600')}>
+            🔴 الكمية على آخرها — ما نضمن التوفر!
+          </p>
+          <p className={cn('text-[10px] sm:text-[11px]', dark ? 'text-red-400/70' : 'text-red-500/70')}>
+            اطلب الحين قبل ما تنتهي الكمية المتبقية
+          </p>
+        </div>
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+          <span className={cn('relative inline-flex h-2 w-2 rounded-full', dark ? 'bg-red-400' : 'bg-red-600')} />
+        </span>
+      </div>
+
+      {/* Gift limited-time urgency */}
+      <div
+        className={cn(
+          'flex items-center gap-2.5 rounded-xl border px-3 py-2.5',
+          dark ? 'border-gold/30 bg-gold/8' : 'border-gold/40 bg-amber-50/80',
+        )}
+        role="status"
+      >
+        <div className={cn('flex shrink-0 items-center justify-center rounded-lg p-1.5', dark ? 'bg-gold/20' : 'bg-amber-100')}>
+          <Timer className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-amber-600')} />
+        </div>
+        <div className="flex-1">
+          <p className={cn('text-[12px] font-extrabold leading-tight sm:text-[13px]', dark ? 'text-gold' : 'text-amber-700')}>
+            🎁 الهدية الغامضة — عرض محدود الوقت!
+          </p>
+          <p className={cn('text-[10px] sm:text-[11px]', dark ? 'text-gold/60' : 'text-amber-600/70')}>
+            الصندوق الغامض ما يضمن يكون موجود كل يوم — استفد منه الحين
+          </p>
+        </div>
+        <Flame className={cn('h-4 w-4 shrink-0 animate-pulse', dark ? 'text-gold' : 'text-amber-500')} />
+      </div>
     </div>
   )
 }
