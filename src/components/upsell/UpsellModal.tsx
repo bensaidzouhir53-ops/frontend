@@ -331,36 +331,43 @@ export default function UpsellModal() {
               </div>
             </div>
 
-            {/* Accept button — green */}
+            {/* Accept button — branded teal gradient */}
             <button
               onClick={handleAccept}
               disabled={isAccepting || isDeclining}
               className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-extrabold text-white shadow-md transition-all active:scale-[0.98]',
+                'relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl py-4 text-sm font-extrabold text-white shadow-lg transition-all duration-200 active:scale-[0.97]',
                 isAccepting || isDeclining
                   ? 'cursor-not-allowed bg-charcoal/30'
-                  : 'bg-green-500 shadow-green-500/30 hover:bg-green-600',
+                  : 'bg-gradient-teal shadow-teal/40 hover:brightness-110',
               )}
             >
+              {/* shimmer effect */}
+              {!isAccepting && !isDeclining && (
+                <span className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+              )}
               {isAccepting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   جاري الإضافة...
                 </>
               ) : (
-                <>✅ أضفه الآن بـ {upsellPrice} ريال فقط</>
+                <span className="flex items-center gap-2">
+                  <span className="text-base">🛒</span>
+                  أضفه الآن بـ {upsellPrice} ريال فقط
+                </span>
               )}
             </button>
 
-            {/* Decline button — red */}
+            {/* Decline button — branded gold outline */}
             <button
               onClick={handleDecline}
               disabled={isAccepting || isDeclining}
               className={cn(
-                'mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-md transition-all active:scale-[0.98]',
+                'mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-2 py-3 text-sm font-bold transition-all duration-200 active:scale-[0.97]',
                 isAccepting || isDeclining
-                  ? 'cursor-not-allowed bg-charcoal/30'
-                  : 'bg-red-500 shadow-red-500/20 hover:bg-red-600',
+                  ? 'cursor-not-allowed border-charcoal/20 text-charcoal/30'
+                  : 'border-gold/60 text-gold-dark hover:border-gold hover:bg-gold/5',
               )}
             >
               {isDeclining ? (

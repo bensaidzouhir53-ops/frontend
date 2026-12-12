@@ -39,6 +39,7 @@ const config: Config = {
         'fade-in': 'fadeIn 0.2s ease-out',
         'countdown': 'countdown linear forwards',
         'marquee': 'marquee 25s linear infinite',
+        'shimmer': 'shimmer 2s infinite',
       },
       keyframes: {
         slideInRight: {
@@ -52,6 +53,10 @@ const config: Config = {
         marquee: {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(100%)' }, // moves left in RTL
+        },
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(200%)' },
         },
       },
       boxShadow: {
