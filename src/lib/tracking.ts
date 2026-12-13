@@ -107,6 +107,36 @@ type SnapEntry = [string, string?, Record<string, unknown>?]
 
 const _metaQueue: FbqEntry[] = []
 const _metaSentKeys = new Set<string>()
+const META_PURCHASE_KEYS_STORAGE = 'nasama_meta_purchase_keys'
+
+function rememberMetaKey(key: string): void {
+  _metaSentKeys.add(key)
+  try {
+    const raw = sessionStorage.getItem(META_PURCHASE_KEYS_STORAGE)
+    const keys = raw ? (JSON.parse(raw) as string[]) : []
+    if (!keys.includes(key)) {
+      keys.push(key)
+      sessionStorage.setItem(META_PURCHASE_KEYS_STORAGE, JSON.stringify(keys))
+    }
+  } catch {
+    // sessionStorage unavailable
+  }
+}
+
+function hasMetaKey(key: string): boolean {
+  if (_metaSentKeys.has(key)) return true
+  try {
+    const raw = sessionStorage.getItem(META_PURCHASE_KEYS_STORAGE)
+    const keys = raw ? (JSON.parse(raw) as string[]) : []
+    if (keys.includes(key)) {
+      _metaSentKeys.add(key)
+      return true
+    }
+  } catch {
+    // ignore
+  }
+  return false
+}
 const _ttqQueue: TtqEntry[] = []
 const _ttqSentKeys = new Set<string>()
 const _ttqInflightKeys = new Set<string>()
@@ -152,9 +182,17 @@ export function registerMetaPixelIds(ids: string[]): void {
   flushMetaQueue()
 }
 
-function metaTrackKey(event: string, eventId?: string): string | null {
-  if (event !== 'Purchase' || !eventId) return null
-  return `Purchase:${eventId}`
+function metaTrackKeys(
+  event: string,
+  eventId?: string,
+  params?: Record<string, unknown>,
+): string[] {
+  if (event !== 'Purchase') return []
+  const keys: string[] = []
+  if (eventId) keys.push(`Purchase:event:${eventId}`)
+  const orderId = typeof params?.order_id === 'string' ? params.order_id : ''
+  if (orderId) keys.push(`Purchase:order:${orderId}`)
+  return keys
 }
 
 function fireFbqTrack(
@@ -164,22 +202,17 @@ function fireFbqTrack(
 ): boolean {
   if (typeof window === 'undefined' || !window.fbq) return false
 
-  const dedupeKey = metaTrackKey(event, eventId)
-  if (dedupeKey) {
-    if (_metaSentKeys.has(dedupeKey)) return true
-    _metaSentKeys.add(dedupeKey)
-  }
+  const dedupeKeys = metaTrackKeys(event, eventId, params)
+  if (dedupeKeys.some((key) => hasMetaKey(key))) return true
+  for (const key of dedupeKeys) rememberMetaKey(key)
 
   const options = eventId ? { eventID: eventId } : undefined
 
-  // Always ensure the primary pixel is registered
+  // Primary pixel 576636091443534 always fires first with trackSingle.
   initMetaPixelId(DEFAULT_META_PIXEL_ID)
 
-  // Fire every pixel with trackSingle so each pixel counts the event EXACTLY once.
-  // Never use fbq('track') which broadcasts to ALL initialized pixels and causes
-  // duplicate counts in every pixel's Events Manager.
+  // trackSingle per pixel — never fbq('track'), which broadcasts and duplicates.
   const allPixels = getMetaPixelRegistry().filter((id) => /^\d+$/.test(id))
-  // Always include the primary pixel even if it hasn't made it into the registry yet
   if (!allPixels.includes(DEFAULT_META_PIXEL_ID)) {
     allPixels.unshift(DEFAULT_META_PIXEL_ID)
   }
@@ -377,7 +410,7 @@ function isValidPixelId(value: string | null | undefined): value is string {
 
 function flushMetaQueue(): void {
   _metaQueue.forEach(([action, event, params, eventId]) => {
-    if (action === 'track') {
+    if (action === 'track' || action === 'trackEach') {
       fireFbqTrack(event, params, eventId)
     } else {
       window.fbq?.(action, event, params)
@@ -777,7 +810,16 @@ function safeFbq(
 
   if (dispatch()) return
 
-  _metaQueue.push([action, event, params, eventId])
+  const alreadyQueued = _metaQueue.some(
+    ([a, e, p, id]) =>
+      a === action &&
+      e === event &&
+      id === eventId &&
+      (event !== 'Purchase' || p?.order_id === params?.order_id),
+  )
+  if (!alreadyQueued) {
+    _metaQueue.push([action, event, params, eventId])
+  }
   // Retry after pixel script loads (head bootstrap + fbevents.js).
   if (typeof window !== 'undefined') {
     let attempts = 0
@@ -1297,6 +1339,10 @@ export function trackPurchaseOnce(
   // as body.event_id, which CAPI also uses. Sharing it allows Meta to deduplicate
   // the browser pixel event and the CAPI event into a single Purchase.
   // Fall back to orderId only when no event_id was passed.
-  trackPurchase({ ...props, event_id: props.event_id ?? orderId, order_id: orderId })
+  trackPurchase({
+    ...props,
+    event_id: props.event_id ?? orderId,
+    order_id: orderId,
+  })
   return true
 }
