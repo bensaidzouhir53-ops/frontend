@@ -282,11 +282,11 @@ export const HERBAL_LUNG_SPRAY_OFFERS: Offer[] = [
 export const MOLIEN_DROPS_OFFERS: Offer[] = HERBAL_LUNG_SPRAY_OFFERS.map((offer, index) => ({
   ...offer,
   volumeLabel: ['(60) مل', '(120) مل', '(180) مل'][index],
-  price: [189, 299, 399][index],
+  price: [189, 289, 379][index],
   ...(offer.qty === 2
     ? {
-        savings: 79,
-        percentOff: 21,
+        savings: 89,
+        percentOff: 24,
         giftCount: 1,
         giftLabel: '🎁 صندوق غامض مجاناً',
         cardSubtitle:
@@ -295,12 +295,12 @@ export const MOLIEN_DROPS_OFFERS: Offer[] = HERBAL_LUNG_SPRAY_OFFERS.map((offer,
     : {}),
   ...(offer.qty === 3
     ? {
-        savings: 168,
-        percentOff: 30,
+        savings: 188,
+        percentOff: 33,
         giftCount: 2,
         giftLabel: '🎁 صندوقان غامضان مجاناً',
         cardSubtitle:
-          '3 علب + صندوقان هدية مجانيان. أقل سعر للعبوة (133 ر.س). اللي يكملون الكورس الكامل يودّعون الكتمة والبلغم للأبد.',
+          '3 علب + صندوقان هدية مجانيان. أقل سعر للعبوة (126 ر.س). اللي يكملون الكورس الكامل يودّعون الكتمة والبلغم للأبد.',
       }
     : {}),
 }))
