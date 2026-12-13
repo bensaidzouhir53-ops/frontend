@@ -6,17 +6,20 @@ export const UPSELL_OFFER_COUNTDOWN_SECONDS = 25
 export const UPSELL_DELAY_MS = 0
 
 /** The fixed upsell product shown after every order. */
-export const CIGARETTE_FILTER_UPSELL: UpsellData = {
-  product_slug: 'cigarette-filter',
-  name_ar: 'منفضة سجائر للسيارة تجمع الرماد وتخلي سيارتك أرتب',
+export const DEOS_UPSELL: UpsellData = {
+  product_slug: 'deos-supplement',
+  name_ar: 'ودّع ريحة الفم والجسم المزعجة — وخلّك منعش من الداخل',
   price: 99,
   regular_price: 149,
-  offer_text: 'رماد السجائر في سيارتك؟ هذي المنفضة تجمعه تلقائياً وما تحتاج تدور على مكان ترمي فيه — سيارتك تبقى نظيفة وانت مرتاح البال 🚗✨',
-  image: '/images/cigarette-filter-upsell.jpg',
+  offer_text:
+    'مو مزيل عرق من برّا وبس. هالمكمّل يشتغل من جوّا عشان ريحة الفم والجسم تخف، وتطلع من البيت وانت واثق ومرتاح. كبسولات سهلة، وتقدر تضيفها لطلبك الحين بـ 99 ريال.',
+  image: '/images/deos-upsell.jpg',
 }
 
-export const UPSELL_OFFER_TEXT =
-  'يُقلّل الضرر ويُنقّي الدخان من الشوائب والقطران — استمتع بتجربة تدخين أنظف وأخف على رئتيك مع كل سيجارة 🚬✨'
+/** @deprecated Use DEOS_UPSELL */
+export const CIGARETTE_FILTER_UPSELL: UpsellData = DEOS_UPSELL
+
+export const UPSELL_OFFER_TEXT = DEOS_UPSELL.offer_text
 
 export const PENDING_UPSELL_STORAGE_KEY = 'nasama_pending_upsell'
 

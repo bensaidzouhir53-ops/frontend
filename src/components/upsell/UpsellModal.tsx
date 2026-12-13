@@ -314,8 +314,8 @@ export default function UpsellModal() {
               )}
               {/* Info below image */}
               <div className="px-4 pb-4 pt-3 text-center">
-                <p className="text-sm font-bold leading-snug text-charcoal line-clamp-2">
-                  {upsellProduct?.name_ar ?? 'فلتر دخان السجائر'}
+                <p className="text-sm font-bold leading-snug text-charcoal line-clamp-3">
+                  {upsellProduct?.name_ar ?? 'ودّع ريحة الفم والجسم المزعجة'}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-charcoal/50">
                   {upsellProduct?.offer_text ?? 'عرض خاص لعملاء نَفَس فقط'}
