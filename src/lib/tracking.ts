@@ -1322,26 +1322,43 @@ export function trackPurchaseOnce(
 ): boolean {
   if (typeof window === 'undefined') return false
   const orderId = String(props.order_id)
-  if (!orderId || _purchaseOrdersFired.has(orderId)) return false
-  const key = `nasama_purchase_fired_${orderId}`
+  const eventId = String(props.event_id ?? orderId)
+  if (!orderId) return false
+
+  const keys = [
+    `nasama_purchase_fired_${orderId}`,
+    `nasama_purchase_fired_event_${eventId}`,
+  ]
+  if (_purchaseOrdersFired.has(orderId) || _purchaseOrdersFired.has(eventId)) {
+    return false
+  }
   try {
-    if (sessionStorage.getItem(key) || localStorage.getItem(key)) {
+    if (
+      keys.some(
+        (key) => sessionStorage.getItem(key) || localStorage.getItem(key),
+      )
+    ) {
       _purchaseOrdersFired.add(orderId)
+      _purchaseOrdersFired.add(eventId)
       return false
     }
-    sessionStorage.setItem(key, orderId)
-    localStorage.setItem(key, orderId)
+    for (const key of keys) {
+      sessionStorage.setItem(key, orderId)
+      localStorage.setItem(key, orderId)
+    }
   } catch {
-    if (_purchaseOrdersFired.has(orderId)) return false
+    if (_purchaseOrdersFired.has(orderId) || _purchaseOrdersFired.has(eventId)) {
+      return false
+    }
   }
   _purchaseOrdersFired.add(orderId)
-  // Preserve props.event_id when provided — it matches the UUID sent to the backend
-  // as body.event_id, which CAPI also uses. Sharing it allows Meta to deduplicate
-  // the browser pixel event and the CAPI event into a single Purchase.
-  // Fall back to orderId only when no event_id was passed.
+  _purchaseOrdersFired.add(eventId)
+
+  // One browser Purchase per order, including the upsell line if accepted.
+  // Same event_id as CAPI so Meta counts a single Purchase, not order + upsell.
   trackPurchase({
     ...props,
-    event_id: props.event_id ?? orderId,
+    event_id: eventId,
     order_id: orderId,
   })
   return true

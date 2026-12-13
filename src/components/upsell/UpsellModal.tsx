@@ -189,6 +189,7 @@ export default function UpsellModal() {
         await acceptUpsell(order.order_id, {
           product_slug: upsellProduct.product_slug,
           quantity: 1,
+          event_id: order.event_id,
         })
 
         const upsellProductData = getProductBySlug(upsellProduct.product_slug)
