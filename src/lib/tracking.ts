@@ -550,7 +550,6 @@ function collectMetaIdsFromEnv(): string[] {
   for (const raw of [
     process.env.NEXT_PUBLIC_META_PIXEL_ID,
     process.env.NEXT_PUBLIC_META_PIXEL_ID_2,
-    process.env.NEXT_PUBLIC_META_PIXEL_ID_3,
   ]) {
     if (!isValidPixelId(raw)) continue
     const trimmed = raw.trim()

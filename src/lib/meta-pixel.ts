@@ -1,13 +1,11 @@
 export const DEFAULT_META_PIXEL_ID = '576636091443534'
 export const EXTRA_META_PIXEL_ID = '1435851508750967'
-export const EXTRA_META_PIXEL_ID_3 = '1609631790201062'
 export const DEFAULT_META_PIXEL_IDS = [
   DEFAULT_META_PIXEL_ID,
   EXTRA_META_PIXEL_ID,
-  EXTRA_META_PIXEL_ID_3,
 ] as const
 
-const DROPPED_META_PIXEL_IDS = new Set(['2303667077124032'])
+const DROPPED_META_PIXEL_IDS = new Set(['2303667077124032', '1609631790201062'])
 
 function isMetaPixelId(value: string | null | undefined): value is string {
   const id = value?.trim() ?? ''
@@ -29,9 +27,7 @@ export function getExtraMetaPixelIds(): string[] {
     ids.push(id)
   }
   add(process.env.NEXT_PUBLIC_META_PIXEL_ID_2)
-  add(process.env.NEXT_PUBLIC_META_PIXEL_ID_3)
   add(EXTRA_META_PIXEL_ID)
-  add(EXTRA_META_PIXEL_ID_3)
   return ids
 }
 
@@ -46,9 +42,7 @@ export function getDefaultMetaPixelIds(): string[] {
 
   add(getCanonicalMetaPixelId())
   add(process.env.NEXT_PUBLIC_META_PIXEL_ID_2)
-  add(process.env.NEXT_PUBLIC_META_PIXEL_ID_3)
   add(EXTRA_META_PIXEL_ID)
-  add(EXTRA_META_PIXEL_ID_3)
   return ids
 }
 

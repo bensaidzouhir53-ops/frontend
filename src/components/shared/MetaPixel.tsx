@@ -4,7 +4,6 @@ import { useEffect } from 'react'
 import {
   DEFAULT_META_PIXEL_ID,
   EXTRA_META_PIXEL_ID,
-  EXTRA_META_PIXEL_ID_3,
   filterMetaPixelIds,
 } from '@/lib/meta-pixel'
 import { registerMetaPixelIds, syncMetaReadyState } from '@/lib/tracking'
@@ -22,7 +21,7 @@ export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
     const ids = filterMetaPixelIds(
       pixelIds?.length
         ? pixelIds
-        : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID, EXTRA_META_PIXEL_ID_3],
+        : [pixelId ?? DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID],
     )
     if (ids.length === 0) return
     const extras = ids.slice(1)
