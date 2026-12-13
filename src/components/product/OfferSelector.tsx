@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Flame, Gift, ShieldCheck, Sparkles, Timer, Truck, TriangleAlert } from 'lucide-react'
 import type { Product, Offer } from '@/types'
 import {
@@ -18,6 +18,40 @@ interface OfferSelectorProps {
 }
 
 type RibbonVariant = NonNullable<Offer['ribbonVariant']>
+
+const ARABIC_MONTHS = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+]
+
+function getGiftDeadlineLabel(): string {
+  const riyadhNow = new Date(
+    new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }),
+  )
+  let month = riyadhNow.getMonth()
+  if (riyadhNow.getDate() > 20) {
+    month = (month + 1) % 12
+  }
+  return `20 ${ARABIC_MONTHS[month]}`
+}
+
+function useGiftDeadlineLabel(): string {
+  const [label, setLabel] = useState('20 من هالشهر')
+  useEffect(() => {
+    setLabel(getGiftDeadlineLabel())
+  }, [])
+  return label
+}
 
 type OfferTierStyle = {
   price: string
@@ -244,6 +278,7 @@ function OfferCard({
   productSlug: string
   dark?: boolean
 }) {
+  const giftDeadline = useGiftDeadlineLabel()
   const originalPrice = getOfferOriginalPrice(productSlug, offer)
   const hasSavings = (offer.savings ?? 0) > 0 && offer.qty > 1
   const perUnit = Math.round(offer.price / offer.qty)
@@ -374,7 +409,9 @@ function OfferCard({
                     dark ? 'text-gold' : 'text-teal-dark',
                   )}
                 >
-                  {offer.giftCount === 1 ? '🎁 صندوق غامض — هدية مجانية' : `🎁 صندوقان غامضان — هديتان مجانيتان`}
+                  {offer.giftCount === 1
+                    ? '🎁 هدية مجانية مع الطلب — صندوق غامض'
+                    : '🎁 هديتان مجانيتان مع الطلب — صندوقان غامضان'}
                 </p>
                 <p
                   className={cn(
@@ -382,7 +419,7 @@ function OfferCard({
                     dark ? 'text-white/50' : 'text-charcoal/45',
                   )}
                 >
-                  ما تدري وش فيه — بس راح تعجبك 👀
+                  ما تدري وش فيه، بس راح تعجبك · ينتهي يوم {giftDeadline}
                 </p>
               </div>
               <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
@@ -501,6 +538,7 @@ function FreeShippingBanner({ productSlug, dark = false }: { productSlug: string
 }
 
 function OfferStockUrgency({ dark = false }: { dark?: boolean }) {
+  const giftDeadline = useGiftDeadlineLabel()
   return (
     <div className="mt-3 space-y-2">
       {/* Stock scarcity */}
@@ -542,10 +580,10 @@ function OfferStockUrgency({ dark = false }: { dark?: boolean }) {
         </div>
         <div className="flex-1">
           <p className={cn('text-[12px] font-extrabold leading-tight sm:text-[13px]', dark ? 'text-gold' : 'text-amber-700')}>
-            🎁 الهدية الغامضة — عرض محدود الوقت!
+            🎁 الهدية الغامضة تنتهي يوم {giftDeadline}
           </p>
           <p className={cn('text-[10px] sm:text-[11px]', dark ? 'text-gold/60' : 'text-amber-600/70')}>
-            الصندوق الغامض ما يضمن يكون موجود كل يوم — استفد منه الحين
+            اطلب قبل يوم 20 — بعدها الصندوق الغامض ما ينضاف مع الطلب
           </p>
         </div>
         <Flame className={cn('h-4 w-4 shrink-0 animate-pulse', dark ? 'text-gold' : 'text-amber-500')} />
