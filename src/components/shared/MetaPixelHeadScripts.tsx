@@ -27,6 +27,11 @@ export default function MetaPixelHeadScripts({
   if (ids.length === 0) return null
 
   const registry = ids.map((id) => `'${id}'`).join(',')
+  // autoConfig off BEFORE init: Meta must not invent extra Purchase events from
+  // the order button, form submit, or thank-you page.
+  const autoConfigOff = ids
+    .map((id) => `fbq('set','autoConfig',false,'${id}');`)
+    .join('\n')
   // Init all pixels, then fire PageView with trackSingle per pixel so each
   // pixel counts exactly one PageView and not N pageviews from one fbq('track').
   const initAll = ids.map((id) => `fbq('init','${id}');`).join('\n')
@@ -41,6 +46,7 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;t.onload=function(){window.__nasamaMetaReady=true;window.__nasamaSyncMetaReady?.();};
 s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+${autoConfigOff}
 ${initAll}
 ${pageViewAll}
 window.__nasamaPageViewTracked=true;

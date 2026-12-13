@@ -2,19 +2,7 @@
   if (typeof window === 'undefined') return
   if (window.__nasamaMetaReady && window.fbq) return
 
-  var script = document.currentScript
-  var fromQuery = ''
-  try {
-    if (script && script.src) {
-      fromQuery = new URL(script.src, window.location.href).searchParams.get('id') || ''
-    }
-  } catch (e) {}
-
-  var pixelId =
-    fromQuery ||
-    (script && script.getAttribute('data-pixel-id')) ||
-    '576636091443534'
-  if (!/^\d+$/.test(pixelId)) return
+  var pixels = ['576636091443534', '1435851508750967']
 
   if (!window.fbq) {
     !(function (f, b, e, v, n, t, s) {
@@ -36,14 +24,20 @@
   }
 
   var inited = window.__nasamaInitializedPixelIds || []
-  if (inited.indexOf(pixelId) === -1) {
-    window.fbq('init', pixelId)
-    inited.push(pixelId)
-    window.__nasamaInitializedPixelIds = inited
+  for (var i = 0; i < pixels.length; i++) {
+    var pixelId = pixels[i]
+    window.fbq('set', 'autoConfig', false, pixelId)
+    if (inited.indexOf(pixelId) === -1) {
+      window.fbq('init', pixelId)
+      inited.push(pixelId)
+    }
   }
+  window.__nasamaInitializedPixelIds = inited
 
   if (!window.__nasamaPageViewTracked) {
-    window.fbq('track', 'PageView')
+    for (var j = 0; j < pixels.length; j++) {
+      window.fbq('trackSingle', pixels[j], 'PageView')
+    }
     window.__nasamaPageViewTracked = true
   }
   window.__nasamaMetaReady = true

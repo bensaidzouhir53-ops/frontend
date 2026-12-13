@@ -31,6 +31,11 @@ export function getExtraMetaPixelIds(): string[] {
   return ids
 }
 
+/** The two store pixels. Each one tracks the shop independently. */
+export function getStoreMetaPixelIds(): string[] {
+  return [DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID]
+}
+
 /** All Meta pixels used when backend config is unavailable (build / fallback). */
 export function getDefaultMetaPixelIds(): string[] {
   const ids: string[] = []
@@ -46,19 +51,8 @@ export function getDefaultMetaPixelIds(): string[] {
   return ids
 }
 
-export function filterMetaPixelIds(ids: Array<string | null | undefined>): string[] {
-  const next: string[] = []
-  for (const value of ids) {
-    const id = value?.trim()
-    if (!isMetaPixelId(id) || next.includes(id)) continue
-    next.push(id)
-  }
-  for (const extra of getExtraMetaPixelIds()) {
-    if (!next.includes(extra)) next.push(extra)
-  }
-  if (!next.includes(DEFAULT_META_PIXEL_ID)) next.unshift(DEFAULT_META_PIXEL_ID)
-  return [
-    DEFAULT_META_PIXEL_ID,
-    ...next.filter((id) => id !== DEFAULT_META_PIXEL_ID),
-  ]
+export function filterMetaPixelIds(
+  _ids?: Array<string | null | undefined>,
+): string[] {
+  return getStoreMetaPixelIds()
 }

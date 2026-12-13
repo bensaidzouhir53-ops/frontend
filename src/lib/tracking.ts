@@ -3,7 +3,14 @@
  * Track functions are safe to call before pixels have loaded — events are queued and flushed on init.
  */
 
-import { DEFAULT_META_PIXEL_ID, filterMetaPixelIds } from '@/lib/meta-pixel'
+import {
+  DEFAULT_META_PIXEL_ID,
+  EXTRA_META_PIXEL_ID,
+  filterMetaPixelIds,
+} from '@/lib/meta-pixel'
+
+/** The only Meta pixels this store may fire. Each ID gets its own trackSingle copy. */
+const STORE_META_PIXEL_IDS = [DEFAULT_META_PIXEL_ID, EXTRA_META_PIXEL_ID] as const
 
 export interface AttributionData {
   fbclid?: string
@@ -208,13 +215,12 @@ function fireFbqTrack(
 
   const options = eventId ? { eventID: eventId } : undefined
 
-  // Primary pixel 576636091443534 always fires first with trackSingle.
-  initMetaPixelId(DEFAULT_META_PIXEL_ID)
-
-  // trackSingle per pixel — never fbq('track'), which broadcasts and duplicates.
-  const allPixels = getMetaPixelRegistry().filter((id) => /^\d+$/.test(id))
-  if (!allPixels.includes(DEFAULT_META_PIXEL_ID)) {
-    allPixels.unshift(DEFAULT_META_PIXEL_ID)
+  // Fire each store pixel on its own. Never fbq('track') — that broadcasts to
+  // every initialized pixel and makes 1435851508750967 pick up 576636091443534.
+  const allPixels = [...STORE_META_PIXEL_IDS]
+  for (const id of allPixels) {
+    disableMetaAutoConfig(id)
+    initMetaPixelId(id)
   }
 
   for (const id of allPixels) {
@@ -227,9 +233,19 @@ function fireFbqTrack(
   return true
 }
 
+function disableMetaAutoConfig(id: string): void {
+  // Meta Automatic Events can invent extra Purchases from the order button
+  // and thank-you page. Turn that off before init so only our store events count.
+  window.fbq?.('set', 'autoConfig', false, id)
+}
+
 function initMetaPixelId(id: string): void {
+  if (!STORE_META_PIXEL_IDS.includes(id as (typeof STORE_META_PIXEL_IDS)[number])) {
+    return
+  }
   const registry = getMetaPixelRegistry()
   if (registry.includes(id) || _metaInitializedIds.has(id)) return
+  disableMetaAutoConfig(id)
   window.fbq?.('init', id)
   registry.push(id)
   _metaInitializedIds.add(id)
@@ -475,8 +491,11 @@ function loadMetaPixels(pixelIds: string[]): void {
       initMetaPixelId(id)
     }
     if (!_metaPageViewTracked && !window.__nasamaMetaReady && !window.__nasamaPageViewTracked) {
-      window.fbq?.('track', 'PageView')
+      for (const id of ids) {
+        window.fbq?.('trackSingle', id, 'PageView')
+      }
       _metaPageViewTracked = true
+      window.__nasamaPageViewTracked = true
     } else if (window.__nasamaMetaReady || window.__nasamaPageViewTracked) {
       _metaPageViewTracked = true
     }
@@ -1266,8 +1285,6 @@ export function trackPurchase(props: TrackingProps): void {
 
   // Always fire browser Purchase — CAPI dedupes via shared event_id when present.
   safeFbq('track', 'Purchase', metaEventParams(props), event_id)
-
-  trackPurchaseSideEffects(props)
 }
 
 /** TikTok, Snap, and first-party order analytics (no Meta fbq Purchase). */
@@ -1316,8 +1333,36 @@ export function trackPurchaseSideEffects(props: TrackingProps): void {
 
 /** Fire Purchase once per order (prevents duplicate pixel events on retries/upsell). */
 const _purchaseOrdersFired = new Set<string>()
+const _purchaseSideEffectsFired = new Set<string>()
 
-export function trackPurchaseOnce(
+function purchaseAlreadyFired(orderId: string, eventId: string, keys: string[]): boolean {
+  if (_purchaseOrdersFired.has(orderId) || _purchaseOrdersFired.has(eventId)) {
+    return true
+  }
+  try {
+    return keys.some(
+      (key) => sessionStorage.getItem(key) || localStorage.getItem(key),
+    )
+  } catch {
+    return false
+  }
+}
+
+function rememberPurchaseFired(orderId: string, eventId: string, keys: string[]): void {
+  _purchaseOrdersFired.add(orderId)
+  _purchaseOrdersFired.add(eventId)
+  try {
+    for (const key of keys) {
+      sessionStorage.setItem(key, orderId)
+      localStorage.setItem(key, orderId)
+    }
+  } catch {
+    // Memory keys still block a second Purchase in this tab.
+  }
+}
+
+/** Meta Purchase only — one store order, same event_id on every pixel. */
+export function trackMetaPurchaseOnce(
   props: TrackingProps & { order_id: string },
 ): boolean {
   if (typeof window === 'undefined') return false
@@ -1329,37 +1374,48 @@ export function trackPurchaseOnce(
     `nasama_purchase_fired_${orderId}`,
     `nasama_purchase_fired_event_${eventId}`,
   ]
-  if (_purchaseOrdersFired.has(orderId) || _purchaseOrdersFired.has(eventId)) {
+  if (purchaseAlreadyFired(orderId, eventId, keys)) {
+    rememberPurchaseFired(orderId, eventId, keys)
     return false
   }
-  try {
-    if (
-      keys.some(
-        (key) => sessionStorage.getItem(key) || localStorage.getItem(key),
-      )
-    ) {
-      _purchaseOrdersFired.add(orderId)
-      _purchaseOrdersFired.add(eventId)
-      return false
-    }
-    for (const key of keys) {
-      sessionStorage.setItem(key, orderId)
-      localStorage.setItem(key, orderId)
-    }
-  } catch {
-    if (_purchaseOrdersFired.has(orderId) || _purchaseOrdersFired.has(eventId)) {
-      return false
-    }
-  }
-  _purchaseOrdersFired.add(orderId)
-  _purchaseOrdersFired.add(eventId)
+  rememberPurchaseFired(orderId, eventId, keys)
 
-  // One browser Purchase per order, including the upsell line if accepted.
-  // Same event_id as CAPI so Meta counts a single Purchase, not order + upsell.
+  // One browser Purchase per successful store order. Upsell/thank-you must not
+  // send another Purchase. Same event_id as CAPI so Meta counts one conversion.
   trackPurchase({
     ...props,
     event_id: eventId,
     order_id: orderId,
   })
   return true
+}
+
+function trackPurchaseSideEffectsOnce(
+  props: TrackingProps & { order_id: string },
+): boolean {
+  const orderId = String(props.order_id)
+  if (!orderId) return false
+  const key = `nasama_purchase_side_${orderId}`
+  if (_purchaseSideEffectsFired.has(orderId)) return false
+  try {
+    if (sessionStorage.getItem(key) || localStorage.getItem(key)) {
+      _purchaseSideEffectsFired.add(orderId)
+      return false
+    }
+    sessionStorage.setItem(key, orderId)
+    localStorage.setItem(key, orderId)
+  } catch {
+    if (_purchaseSideEffectsFired.has(orderId)) return false
+  }
+  _purchaseSideEffectsFired.add(orderId)
+  trackPurchaseSideEffects(props)
+  return true
+}
+
+export function trackPurchaseOnce(
+  props: TrackingProps & { order_id: string },
+): boolean {
+  const metaFired = trackMetaPurchaseOnce(props)
+  const sideFired = trackPurchaseSideEffectsOnce(props)
+  return metaFired || sideFired
 }

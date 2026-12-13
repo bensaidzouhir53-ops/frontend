@@ -20,6 +20,7 @@ import {
   generateEventId,
   trackInitiateCheckoutOnce,
   checkoutInitiateCheckoutFiredKey,
+  trackMetaPurchaseOnce,
 } from '@/lib/tracking'
 import { cn } from '@/lib/utils'
 import { buildThankYouPath } from '@/lib/thankYouPath'
@@ -156,6 +157,21 @@ export default function CheckoutModal() {
         },
         event_id: eventId,
         user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      })
+
+      trackMetaPurchaseOnce({
+        value: response.total ?? cartTotal,
+        content_ids: items.map((item) => item.product.slug),
+        contents: items.map((item) => ({
+          content_id: item.product.slug,
+          content_name: item.product.nameAr,
+          content_type: 'product',
+          quantity: item.qty,
+          price: item.price,
+        })),
+        event_id: eventId,
+        order_id: response.order_id,
+        phone: normalizedPhone,
       })
 
       clearCart()

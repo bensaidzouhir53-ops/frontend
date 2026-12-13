@@ -29,6 +29,7 @@ import {
   generateEventId,
   trackAddToCart,
   trackInitiateCheckoutOnce,
+  trackMetaPurchaseOnce,
 } from '@/lib/tracking'
 import {
   checkoutSchema,
@@ -138,6 +139,24 @@ export default function QuickOrderForm({ product, offer, dark = false }: QuickOr
       })
 
       reset()
+      // Purchase = successful product-page quick form (offer + name + phone + order now).
+      // Fire once here so Ads Manager matches store orders. Upsell must not fire again.
+      trackMetaPurchaseOnce({
+        value: response.total ?? offer.price,
+        content_ids: [product.slug],
+        contents: [
+          {
+            content_id: product.slug,
+            content_name: product.nameAr,
+            content_type: 'product',
+            quantity: offer.qty,
+            price: offer.price,
+          },
+        ],
+        event_id: eventId,
+        order_id: response.order_id,
+        phone: normalizedPhone,
+      })
       sessionStorage.setItem(
         'nasama_order',
         JSON.stringify({

@@ -40,6 +40,7 @@ export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
       window.__nasamaMetaReady = true
       for (const id of ids) {
         if (!window.__nasamaInitializedPixelIds?.includes(id)) {
+          window.fbq('set', 'autoConfig', false, id)
           window.fbq('init', id)
         }
       }
@@ -79,6 +80,7 @@ export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
 
     for (const id of ids) {
       if (!window.__nasamaInitializedPixelIds?.includes(id)) {
+        window.fbq?.('set', 'autoConfig', false, id)
         window.fbq?.('init', id)
       }
     }
@@ -93,6 +95,7 @@ export default function MetaPixel({ pixelId, pixelIds }: MetaPixelProps) {
       // Page was already tracked by head bootstrap; init any new extras only
       for (const id of extras) {
         if (window.__nasamaInitializedPixelIds?.includes(id)) continue
+        window.fbq?.('set', 'autoConfig', false, id)
         window.fbq?.('init', id)
         window.fbq?.('trackSingle', id, 'PageView')
       }
