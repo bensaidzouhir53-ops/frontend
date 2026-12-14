@@ -7,10 +7,12 @@ import {
   Award,
   BadgeCheck,
   Bell,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   Clock,
   Copy,
+  Download,
   Headset,
   MapPin,
   MessageCircle,
@@ -29,7 +31,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react'
-import { PRODUCTS, getOffersForProduct } from '@/lib/products'
+import { PRODUCTS, getOffersForProduct, isMolienDropsProduct } from '@/lib/products'
 import { MOLIEN_DROPS_REVIEWS } from '@/lib/productReviews'
 import {
   WHATSAPP_PHONE_WA,
@@ -107,6 +109,8 @@ function getRiyadhParts(): { hour: number; minute: number } {
 
 const CALL_START_HOUR = 9
 const CALL_END_HOUR = 21
+const MULLEIN_EBOOK_PATH = '/guides/breathdetox-30-day-guide.pdf'
+const MULLEIN_EBOOK_FILENAME = 'دليل-نفس-30-يوم-قطرات-المولين.pdf'
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function ThankYouView({
@@ -222,6 +226,13 @@ export default function ThankYouView({
     return []
   }, [order?.items])
 
+  const hasMulleinDropsOrder = useMemo(
+    () =>
+      itemsForDisplay.some((item) => isMolienDropsProduct(item.slug)) ||
+      Boolean(order?.upsell_item?.slug && isMolienDropsProduct(order.upsell_item.slug)),
+    [itemsForDisplay, order?.upsell_item?.slug],
+  )
+
   const cartSlugs = useMemo(() => {
     const s = new Set<string>()
     itemsForDisplay.forEach((i) => s.add(i.slug))
@@ -236,12 +247,30 @@ export default function ThankYouView({
 
   const whatsappSupportLink = useMemo(() => buildGeneralWhatsAppUrl(), [])
 
+  function markCopied(field: string) {
+    setCopiedField(field)
+    setTimeout(() => setCopiedField(null), 1800)
+  }
+
   function copy(value: string, field: string) {
-    if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return
-    void navigator.clipboard.writeText(value).then(() => {
-      setCopiedField(field)
-      setTimeout(() => setCopiedField(null), 1800)
-    })
+    if (!value || typeof document === 'undefined') return
+    const fallbackCopy = () => {
+      const input = document.createElement('textarea')
+      input.value = value
+      input.setAttribute('readonly', '')
+      input.style.position = 'fixed'
+      input.style.opacity = '0'
+      document.body.appendChild(input)
+      input.select()
+      document.execCommand('copy')
+      document.body.removeChild(input)
+      markCopied(field)
+    }
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(value).then(() => markCopied(field)).catch(fallbackCopy)
+      return
+    }
+    fallbackCopy()
   }
 
   const greetingName = customerFirstName ? `، ${customerFirstName}` : ''
@@ -447,6 +476,48 @@ export default function ThankYouView({
             </div>
           </div>
         </div>
+
+        {hasMulleinDropsOrder && (
+          <section
+            id="mullein-ebook"
+            className="mt-5 overflow-hidden rounded-[2rem] border border-gold/30 bg-white shadow-xl shadow-teal/10"
+          >
+            <div className="h-1.5 w-full bg-gradient-to-r from-gold via-teal to-teal-dark" />
+            <div className="p-5 md:p-7">
+              <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-dark">
+                دليلك مع قطرات المولين
+              </p>
+              <div className="mt-3 flex items-start gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal text-white">
+                  <BookOpen className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-extrabold leading-snug text-charcoal md:text-2xl">
+                    دليل نَفَس لـ 30 يوم
+                  </h2>
+                  <p className="mt-1 text-sm font-bold leading-relaxed text-charcoal/70">
+                    هذا دليلك عشان تحصل أفضل نتيجة. يرجى اتباع الدليل.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-bold leading-relaxed text-teal-dark">
+                ابدأ من اليوم الأول، وخلّ الدليل معك في كل خطوة من الروتين.
+              </div>
+
+              <div className="mt-4">
+                <a
+                  href={MULLEIN_EBOOK_PATH}
+                  download={MULLEIN_EBOOK_FILENAME}
+                  className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-teal px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(15,118,110,0.28)] hover:bg-teal-dark"
+                >
+                  <Download className="h-5 w-5" />
+                  حمّل الدليل
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ── WHAT HAPPENS NEXT timeline ── */}
         <Section title="وش يصير الحين؟" eyebrow="خطواتك القادمة">
