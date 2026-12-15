@@ -31,7 +31,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react'
-import { PRODUCTS, getOffersForProduct, isMolienDropsProduct } from '@/lib/products'
+import { PRODUCTS, getOffersForProduct, looksLikeMulleinDrops } from '@/lib/products'
 import { MOLIEN_DROPS_REVIEWS } from '@/lib/productReviews'
 import {
   WHATSAPP_PHONE_WA,
@@ -40,39 +40,17 @@ import {
 } from '@/lib/contact'
 import { cn } from '@/lib/utils'
 import { trackPurchaseOnce } from '@/lib/tracking'
-
-type StoredOrderItem = {
-  slug: string
-  name_ar: string
-  qty: number
-  price: number
-  image: string
-}
-
-type StoredUpsellItem = {
-  slug: string
-  name_ar: string
-  price: number
-  image?: string
-}
-
-type StoredOrder = {
-  order_id: string
-  order_number: string
-  event_id?: string
-  subtotal?: number
-  upsell_total?: number
-  total: number
-  customer_name?: string
-  phone?: string
-  items?: StoredOrderItem[]
-  upsell_item?: StoredUpsellItem | null
-  created_at?: string
-}
+import {
+  readStoredOrder,
+  type StoredOrder,
+  type StoredOrderItem,
+} from '@/lib/orderStorage'
 
 interface ThankYouViewProps {
   fallbackOrderNumber: string
   fallbackTotal: number | null
+  /** Product slugs from the thank-you URL — backup when browser storage is empty on mobile. */
+  productSlugsFromQuery?: string[]
 }
 
 /** Show first 4 + *** + last 4 digits so customer recognises their number */
@@ -116,6 +94,7 @@ const MULLEIN_EBOOK_FILENAME = 'دليل-نفس-30-يوم-قطرات-المول�
 export default function ThankYouView({
   fallbackOrderNumber,
   fallbackTotal,
+  productSlugsFromQuery = [],
 }: ThankYouViewProps) {
   const [order, setOrder] = useState<StoredOrder | null>(null)
   const [copiedField, setCopiedField] = useState<string | null>(null)
@@ -123,21 +102,14 @@ export default function ThankYouView({
   const tiktokPurchaseFired = useRef(false)
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem('nasama_order')
-      if (raw) setOrder(JSON.parse(raw) as StoredOrder)
-    } catch {
-      setOrder(null)
-    }
+    setOrder(readStoredOrder())
   }, [])
 
   useEffect(() => {
     if (tiktokPurchaseFired.current) return
     try {
-      const raw = sessionStorage.getItem('nasama_order')
-      if (!raw) return
-      const parsed = JSON.parse(raw) as StoredOrder
-      if (!parsed.order_id) return
+      const parsed = readStoredOrder()
+      if (!parsed?.order_id) return
       const contents = [
         ...(parsed.items ?? []).map((item) => ({
           content_id: item.slug,
@@ -226,12 +198,13 @@ export default function ThankYouView({
     return []
   }, [order?.items])
 
-  const hasMulleinDropsOrder = useMemo(
-    () =>
-      itemsForDisplay.some((item) => isMolienDropsProduct(item.slug)) ||
-      Boolean(order?.upsell_item?.slug && isMolienDropsProduct(order.upsell_item.slug)),
-    [itemsForDisplay, order?.upsell_item?.slug],
-  )
+  const hasMulleinDropsOrder = useMemo(() => {
+    if (itemsForDisplay.some((item) => looksLikeMulleinDrops(item))) return true
+    if (order?.upsell_item && looksLikeMulleinDrops(order.upsell_item)) return true
+    // Mobile fallback: product slugs survive in the thank-you URL even if storage is cleared.
+    if (productSlugsFromQuery.some((slug) => looksLikeMulleinDrops({ slug }))) return true
+    return false
+  }, [itemsForDisplay, order?.upsell_item, productSlugsFromQuery])
 
   const cartSlugs = useMemo(() => {
     const s = new Set<string>()
@@ -509,6 +482,8 @@ export default function ThankYouView({
                 <a
                   href={MULLEIN_EBOOK_PATH}
                   download={MULLEIN_EBOOK_FILENAME}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-teal px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(15,118,110,0.28)] hover:bg-teal-dark"
                 >
                   <Download className="h-5 w-5" />

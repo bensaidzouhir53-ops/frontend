@@ -3,14 +3,12 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCartStore } from '@/store/cartStore'
+import { readStoredOrder } from '@/lib/orderStorage'
 import { clearPendingUpsell, readPendingUpsell, UPSELL_DELAY_MS } from '@/lib/upsell'
 
 function orderAlreadyHasUpsell(): boolean {
   try {
-    const raw = sessionStorage.getItem('nasama_order')
-    if (!raw) return false
-    const order = JSON.parse(raw) as { upsell_item?: unknown }
-    return Boolean(order.upsell_item)
+    return Boolean(readStoredOrder()?.upsell_item)
   } catch {
     return false
   }
@@ -18,7 +16,7 @@ function orderAlreadyHasUpsell(): boolean {
 
 function hasPendingOrder(): boolean {
   try {
-    return Boolean(sessionStorage.getItem('nasama_order'))
+    return Boolean(readStoredOrder()?.order_id)
   } catch {
     return false
   }

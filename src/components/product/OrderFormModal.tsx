@@ -18,6 +18,7 @@ import {
 import type { Offer, Product } from '@/types'
 import { useCartStore } from '@/store/cartStore'
 import { createOrder } from '@/lib/api'
+import { saveStoredOrder } from '@/lib/orderStorage'
 import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
 import {
   captureAttribution,
@@ -166,30 +167,27 @@ export default function OrderFormModal({
         order_id: response.order_id,
         phone: normalizedPhone,
       })
-      sessionStorage.setItem(
-        'nasama_order',
-        JSON.stringify({
-          order_id: response.order_id,
-          order_number: response.order_number,
-          event_id: eventId,
-          subtotal: response.subtotal ?? offer.price,
-          upsell_total: 0,
-          total: response.total,
-          customer_name: data.name,
-          phone: normalizedPhone,
-          items: [
-            {
-              slug: product.slug,
-              name_ar: product.nameAr,
-              qty: offer.qty,
-              price: offer.price,
-              image: product.image,
-            },
-          ],
-          upsell_item: null,
-          created_at: new Date().toISOString(),
-        }),
-      )
+      saveStoredOrder({
+        order_id: response.order_id,
+        order_number: response.order_number,
+        event_id: eventId,
+        subtotal: response.subtotal ?? offer.price,
+        upsell_total: 0,
+        total: response.total,
+        customer_name: data.name,
+        phone: normalizedPhone,
+        items: [
+          {
+            slug: product.slug,
+            name_ar: product.nameAr,
+            qty: offer.qty,
+            price: offer.price,
+            image: product.image,
+          },
+        ],
+        upsell_item: null,
+        created_at: new Date().toISOString(),
+      })
       storePendingUpsell(CIGARETTE_FILTER_UPSELL)
       // Close order form then immediately open upsell.
       // UpsellModal navigates to thank-you after accept/decline.

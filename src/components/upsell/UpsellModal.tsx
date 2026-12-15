@@ -15,6 +15,12 @@ import {
 } from '@/lib/upsell'
 import { trackPurchaseOnce } from '@/lib/tracking'
 import { buildThankYouPath } from '@/lib/thankYouPath'
+import {
+  getStoredOrderProductSlugs,
+  readStoredOrder,
+  saveStoredOrder,
+  type StoredOrder,
+} from '@/lib/orderStorage'
 import { cn } from '@/lib/utils'
 
 export default function UpsellModal() {
@@ -59,10 +65,8 @@ export default function UpsellModal() {
 
     const beaconDecline = () => {
       try {
-        const raw = sessionStorage.getItem('nasama_order')
-        if (!raw) return
-        const order = JSON.parse(raw) as { order_id?: string; upsell_item?: unknown }
-        if (!order.order_id || order.upsell_item) return
+        const order = readStoredOrder()
+        if (!order?.order_id || order.upsell_item) return
         navigator.sendBeacon?.(
           `/api/orders/${order.order_id}/upsell/decline`,
           new Blob([], { type: 'application/json' }),
@@ -76,40 +80,7 @@ export default function UpsellModal() {
     return () => window.removeEventListener('pagehide', beaconDecline)
   }, [isUpsellOpen])
 
-  type StoredOrder = {
-    order_id: string
-    order_number: string
-    event_id?: string
-    subtotal?: number
-    upsell_total?: number
-    total: number
-    customer_name?: string
-    phone?: string
-    items?: Array<{
-      slug: string
-      name_ar: string
-      qty: number
-      price: number
-      image: string
-    }>
-    upsell_item?: {
-      slug: string
-      name_ar: string
-      price: number
-      image?: string
-    } | null
-    created_at?: string
-  }
-
-  const getOrderFromSession = (): StoredOrder | null => {
-    try {
-      const raw = sessionStorage.getItem('nasama_order')
-      if (!raw) return null
-      return JSON.parse(raw) as StoredOrder
-    } catch {
-      return null
-    }
-  }
+  const getOrderFromSession = (): StoredOrder | null => readStoredOrder()
 
   const navigateToThankYou = (orderNumber: string, orderTotal: number) => {
     const stored = getOrderFromSession()
@@ -118,6 +89,7 @@ export default function UpsellModal() {
       total: orderTotal,
       name: stored?.customer_name,
       phone: stored?.phone,
+      products: getStoredOrderProductSlugs(stored),
     })
     if (pathname === '/thank-you') return
     router.push(thankYouPath)
@@ -195,20 +167,17 @@ export default function UpsellModal() {
         const upsellProductData = getProductBySlug(upsellProduct.product_slug)
         const thisUpsellPrice = upsellProduct.price ?? UPSELL_PRICE
         const newTotal = order.total + thisUpsellPrice
-        sessionStorage.setItem(
-          'nasama_order',
-          JSON.stringify({
-            ...order,
-            upsell_total: (order.upsell_total ?? 0) + thisUpsellPrice,
-            total: newTotal,
-            upsell_item: {
-              slug: upsellProduct.product_slug,
-              name_ar: upsellProduct.name_ar,
-              price: thisUpsellPrice,
-              image: upsellProduct.image ?? upsellProductData?.image,
-            },
-          }),
-        )
+        saveStoredOrder({
+          ...order,
+          upsell_total: (order.upsell_total ?? 0) + thisUpsellPrice,
+          total: newTotal,
+          upsell_item: {
+            slug: upsellProduct.product_slug,
+            name_ar: upsellProduct.name_ar,
+            price: thisUpsellPrice,
+            image: upsellProduct.image ?? upsellProductData?.image,
+          },
+        })
 
         finishUpsell(order.order_number, newTotal)
       } else {

@@ -318,7 +318,24 @@ const OFFERS_BY_PRODUCT: Record<string, Offer[]> = {
 const CATALOG_HIDDEN_SLUGS = new Set<string>()
 
 export function isMolienDropsProduct(slug: string): boolean {
-  return slug === 'molien-drops' || slug === 'breathdetox-mullein'
+  const normalized = slug.trim().toLowerCase()
+  return (
+    normalized === 'molien-drops' ||
+    normalized === 'breathdetox-mullein' ||
+    normalized === 'mullein-drops'
+  )
+}
+
+/** Detect mullein drops from slug or Arabic/English product name (ebook unlock). */
+export function looksLikeMulleinDrops(input: {
+  slug?: string | null
+  name_ar?: string | null
+}): boolean {
+  const slug = (input.slug || '').trim().toLowerCase()
+  if (slug && isMolienDropsProduct(slug)) return true
+  if (slug.includes('molien') || slug.includes('mullein')) return true
+  const name = (input.name_ar || '').toLowerCase()
+  return name.includes('مولين') || name.includes('mullein') || name.includes('molien')
 }
 
 export function getCatalogProducts(): Product[] {

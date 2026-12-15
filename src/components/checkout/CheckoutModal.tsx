@@ -24,6 +24,7 @@ import {
 } from '@/lib/tracking'
 import { cn } from '@/lib/utils'
 import { buildThankYouPath } from '@/lib/thankYouPath'
+import { saveStoredOrder } from '@/lib/orderStorage'
 import { storePendingUpsell, CIGARETTE_FILTER_UPSELL } from '@/lib/upsell'
 
 const CHECKOUT_EVENT_ID_KEY = 'nasama_checkout_event_id'
@@ -178,28 +179,25 @@ export default function CheckoutModal() {
       closeCheckout()
       reset()
 
-      sessionStorage.setItem(
-        'nasama_order',
-        JSON.stringify({
-          order_id: response.order_id,
-          order_number: response.order_number,
-          event_id: eventId,
-          subtotal: response.subtotal ?? cartTotal,
-          upsell_total: 0,
-          total: response.total,
-          customer_name: data.name,
-          phone: normalizedPhone,
-          items: items.map((i) => ({
-            slug: i.product.slug,
-            name_ar: i.product.nameAr,
-            qty: i.qty,
-            price: i.price,
-            image: i.product.image,
-          })),
-          upsell_item: null,
-          created_at: new Date().toISOString(),
-        }),
-      )
+      saveStoredOrder({
+        order_id: response.order_id,
+        order_number: response.order_number,
+        event_id: eventId,
+        subtotal: response.subtotal ?? cartTotal,
+        upsell_total: 0,
+        total: response.total,
+        customer_name: data.name,
+        phone: normalizedPhone,
+        items: items.map((i) => ({
+          slug: i.product.slug,
+          name_ar: i.product.nameAr,
+          qty: i.qty,
+          price: i.price,
+          image: i.product.image,
+        })),
+        upsell_item: null,
+        created_at: new Date().toISOString(),
+      })
 
       storePendingUpsell(CIGARETTE_FILTER_UPSELL)
       openUpsell(CIGARETTE_FILTER_UPSELL)

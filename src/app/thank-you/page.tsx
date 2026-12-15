@@ -8,15 +8,21 @@ export const metadata: Metadata = {
 }
 
 interface ThankYouPageProps {
-  searchParams: Promise<{ order?: string; total?: string }>
+  searchParams: Promise<{ order?: string; total?: string; products?: string }>
 }
 
 export default async function ThankYouPage({ searchParams }: ThankYouPageProps) {
   const params = await searchParams
+  const productSlugsFromQuery = (params.products ?? '')
+    .split(',')
+    .map((slug) => slug.trim())
+    .filter(Boolean)
+
   return (
     <ThankYouView
       fallbackOrderNumber={params.order ?? ''}
       fallbackTotal={params.total ? Number(params.total) : null}
+      productSlugsFromQuery={productSlugsFromQuery}
     />
   )
 }
