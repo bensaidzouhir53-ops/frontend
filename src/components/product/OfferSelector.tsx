@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Flame, Gift, ShieldCheck, Sparkles, Timer, Truck, TriangleAlert } from 'lucide-react'
 import type { Product, Offer } from '@/types'
 import {
   getOffersForProduct,
   getOfferOriginalPrice,
   getMaxOfferSavings,
+  isMolienDropsProduct,
 } from '@/lib/products'
+import { pad2, useMulleinGiftCountdown } from '@/lib/giftCampaign'
 import QuickOrderForm from '@/components/product/QuickOrderForm'
 import { cn } from '@/lib/utils'
 
@@ -18,40 +20,6 @@ interface OfferSelectorProps {
 }
 
 type RibbonVariant = NonNullable<Offer['ribbonVariant']>
-
-const ARABIC_MONTHS = [
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-]
-
-function getGiftDeadlineLabel(): string {
-  const riyadhNow = new Date(
-    new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }),
-  )
-  let month = riyadhNow.getMonth()
-  if (riyadhNow.getDate() > 20) {
-    month = (month + 1) % 12
-  }
-  return `20 ${ARABIC_MONTHS[month]}`
-}
-
-function useGiftDeadlineLabel(): string {
-  const [label, setLabel] = useState('20 من هالشهر')
-  useEffect(() => {
-    setLabel(getGiftDeadlineLabel())
-  }, [])
-  return label
-}
 
 type OfferTierStyle = {
   price: string
@@ -271,14 +239,16 @@ function OfferCard({
   onSelect,
   productSlug,
   dark = false,
+  giftCountdown,
 }: {
   offer: Offer
   selected: boolean
   onSelect: () => void
   productSlug: string
   dark?: boolean
+  giftCountdown: ReturnType<typeof useMulleinGiftCountdown>
 }) {
-  const giftDeadline = useGiftDeadlineLabel()
+  const showMulleinGift = isMolienDropsProduct(productSlug) && (offer.giftCount ?? 0) > 0
   const originalPrice = getOfferOriginalPrice(productSlug, offer)
   const hasSavings = (offer.savings ?? 0) > 0 && offer.qty > 1
   const perUnit = Math.round(offer.price / offer.qty)
@@ -380,8 +350,8 @@ function OfferCard({
             </div>
           )}
 
-          {/* Mystery gift banner */}
-          {offer.giftCount && offer.giftCount > 0 && (
+          {/* Mystery gift banner — mullein only, 3-day limited window */}
+          {showMulleinGift && !giftCountdown.isExpired && (
             <div
               className={cn(
                 'mt-2 flex items-center gap-2 rounded-lg border px-2.5 py-1.5',
@@ -415,11 +385,13 @@ function OfferCard({
                 </p>
                 <p
                   className={cn(
-                    'text-[9px] sm:text-[10px]',
-                    dark ? 'text-white/50' : 'text-charcoal/45',
+                    'text-[9px] font-bold sm:text-[10px]',
+                    dark ? 'text-gold/70' : 'text-amber-700/80',
                   )}
                 >
-                  ما تدري وش فيه، بس راح تعجبك · ينتهي يوم {giftDeadline}
+                  عرض محدود 3 أيام فقط · باقي {giftCountdown.days}ي{' '}
+                  {pad2(giftCountdown.hours)}:{pad2(giftCountdown.minutes)}:
+                  {pad2(giftCountdown.seconds)}
                 </p>
               </div>
               <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
@@ -537,10 +509,55 @@ function FreeShippingBanner({ productSlug, dark = false }: { productSlug: string
   )
 }
 
-function OfferStockUrgency({ dark = false }: { dark?: boolean }) {
-  const giftDeadline = useGiftDeadlineLabel()
+function CountdownCell({
+  value,
+  label,
+  dark,
+}: {
+  value: string
+  label: string
+  dark?: boolean
+}) {
   return (
-    <div className="mt-3 space-y-2">
+    <div
+      className={cn(
+        'flex min-w-[52px] flex-1 flex-col items-center rounded-xl px-1.5 py-2 sm:min-w-[58px]',
+        dark ? 'bg-black/35 ring-1 ring-gold/25' : 'bg-white shadow-sm ring-1 ring-amber-200/80',
+      )}
+    >
+      <span
+        className={cn(
+          'text-lg font-black tabular-nums leading-none tracking-tight sm:text-xl',
+          dark ? 'text-gold' : 'text-amber-700',
+        )}
+      >
+        {value}
+      </span>
+      <span
+        className={cn(
+          'mt-1 text-[9px] font-extrabold uppercase tracking-wide sm:text-[10px]',
+          dark ? 'text-gold/65' : 'text-amber-700/70',
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  )
+}
+
+function OfferStockUrgency({
+  productSlug,
+  dark = false,
+  giftCountdown,
+}: {
+  productSlug: string
+  dark?: boolean
+  giftCountdown: ReturnType<typeof useMulleinGiftCountdown>
+}) {
+  const showMulleinGiftTimer = isMolienDropsProduct(productSlug) && !giftCountdown.isExpired
+
+  return (
+    <div className="mt-3 space-y-2.5">
       {/* Stock scarcity */}
       <div
         className={cn(
@@ -567,27 +584,75 @@ function OfferStockUrgency({ dark = false }: { dark?: boolean }) {
         </span>
       </div>
 
-      {/* Gift limited-time urgency */}
-      <div
-        className={cn(
-          'flex items-center gap-2.5 rounded-xl border px-3 py-2.5',
-          dark ? 'border-gold/30 bg-gold/8' : 'border-gold/40 bg-amber-50/80',
-        )}
-        role="status"
-      >
-        <div className={cn('flex shrink-0 items-center justify-center rounded-lg p-1.5', dark ? 'bg-gold/20' : 'bg-amber-100')}>
-          <Timer className={cn('h-3.5 w-3.5', dark ? 'text-gold' : 'text-amber-600')} />
-        </div>
-        <div className="flex-1">
-          <p className={cn('text-[12px] font-extrabold leading-tight sm:text-[13px]', dark ? 'text-gold' : 'text-amber-700')}>
-            🎁 الهدية الغامضة تنتهي يوم {giftDeadline}
+      {/* Mullein gift — upgraded 3-day scarcity timer */}
+      {showMulleinGiftTimer && (
+        <div
+          className={cn(
+            'overflow-hidden rounded-2xl border',
+            dark
+              ? 'border-gold/35 bg-gradient-to-l from-gold/15 via-gold/8 to-transparent'
+              : 'border-amber-300/80 bg-gradient-to-l from-amber-50 via-orange-50/80 to-white shadow-[0_8px_24px_rgba(180,83,9,0.12)]',
+          )}
+          role="timer"
+          aria-live="polite"
+          aria-label="العد التنازلي لهدية قطرات المولين"
+        >
+          <div
+            className={cn(
+              'flex items-center justify-between gap-2 px-3 py-2.5 sm:px-3.5',
+              dark ? 'bg-gold/10' : 'bg-amber-100/70',
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <div
+                className={cn(
+                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                  dark ? 'bg-gold/20' : 'bg-amber-200/80',
+                )}
+              >
+                <Timer className={cn('h-5 w-5', dark ? 'text-gold' : 'text-amber-700')} />
+              </div>
+              <div className="min-w-0">
+                <p
+                  className={cn(
+                    'text-[12px] font-black leading-tight sm:text-[13px]',
+                    dark ? 'text-gold' : 'text-amber-900',
+                  )}
+                >
+                  🎁 الهدية الغامضة لـ 3 أيام فقط
+                </p>
+                <p
+                  className={cn(
+                    'text-[10px] font-bold sm:text-[11px]',
+                    dark ? 'text-gold/65' : 'text-amber-800/75',
+                  )}
+                >
+                  ينتهي العرض يوم {giftCountdown.deadlineLabel} — اطلب قبل ما يخلص الوقت
+                </p>
+              </div>
+            </div>
+            <Flame className={cn('h-5 w-5 shrink-0 animate-pulse', dark ? 'text-gold' : 'text-amber-500')} />
+          </div>
+
+          <div className="flex items-stretch gap-1.5 px-3 pb-3 pt-2.5 sm:gap-2 sm:px-3.5">
+            <CountdownCell value={pad2(giftCountdown.days)} label="يوم" dark={dark} />
+            <CountdownCell value={pad2(giftCountdown.hours)} label="ساعة" dark={dark} />
+            <CountdownCell value={pad2(giftCountdown.minutes)} label="دقيقة" dark={dark} />
+            <CountdownCell value={pad2(giftCountdown.seconds)} label="ثانية" dark={dark} />
+          </div>
+
+          <p
+            className={cn(
+              'border-t px-3 py-2 text-center text-[10px] font-extrabold sm:text-[11px]',
+              dark
+                ? 'border-gold/20 text-gold/80'
+                : 'border-amber-200/80 text-amber-800',
+            )}
+          >
+            بعدها الصندوق الغامض ما ينضاف مع الطلب
           </p>
-          <p className={cn('text-[10px] sm:text-[11px]', dark ? 'text-gold/60' : 'text-amber-600/70')}>
-            اطلب قبل يوم 20 — بعدها الصندوق الغامض ما ينضاف مع الطلب
-          </p>
         </div>
-        <Flame className={cn('h-4 w-4 shrink-0 animate-pulse', dark ? 'text-gold' : 'text-amber-500')} />
-      </div>
+      )}
     </div>
   )
 }
@@ -596,6 +661,7 @@ export default function OfferSelector({ product, className, dark = false }: Offe
   const offers = getOffersForProduct(product.slug)
   const defaultIdx = offers.findIndex((o) => o.isDefault)
   const [selectedIdx, setSelectedIdx] = useState(defaultIdx >= 0 ? defaultIdx : 1)
+  const giftCountdown = useMulleinGiftCountdown()
 
   const selected = offers[selectedIdx] ?? offers[1]
 
@@ -626,10 +692,15 @@ export default function OfferSelector({ product, className, dark = false }: Offe
               onSelect={() => setSelectedIdx(idx)}
               productSlug={product.slug}
               dark={dark}
+              giftCountdown={giftCountdown}
             />
           ))}
         </div>
-        <OfferStockUrgency dark={dark} />
+        <OfferStockUrgency
+          productSlug={product.slug}
+          dark={dark}
+          giftCountdown={giftCountdown}
+        />
       </div>
 
       <QuickOrderForm product={product} offer={selected} dark={dark} />
