@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react'
 
-/** Mystery gift with mullein drops stays available for 3 days per visitor. */
-export const GIFT_WINDOW_DAYS = 3
-export const GIFT_WINDOW_MS = GIFT_WINDOW_DAYS * 24 * 60 * 60 * 1000
-const GIFT_DEADLINE_STORAGE_KEY = 'nasama_mullein_gift_deadline_v1'
+/** Mystery gift window: one Saudi calendar day, then restarts at next Riyadh midnight. */
+export const GIFT_WINDOW_HOURS = 24
+/** Saudi Arabia has no DST — always UTC+3. */
+const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000
 
 export type GiftCountdown = {
   totalMs: number
@@ -15,7 +15,7 @@ export type GiftCountdown = {
   seconds: number
   isExpired: boolean
   deadline: Date
-  /** Short Arabic date label, e.g. "16 ديسمبر" */
+  /** Short Arabic date label for the current gift day end, e.g. "16 ديسمبر" */
   deadlineLabel: string
 }
 
@@ -34,13 +34,21 @@ const ARABIC_MONTHS = [
   'ديسمبر',
 ]
 
-function riyadhNow(): Date {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }))
+function getRiyadhParts(now = new Date()) {
+  const shifted = new Date(now.getTime() + RIYADH_OFFSET_MS)
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth(),
+    day: shifted.getUTCDate(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+    second: shifted.getUTCSeconds(),
+  }
 }
 
 function formatDeadlineLabel(deadline: Date): string {
-  const riyadh = new Date(deadline.toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }))
-  return `${riyadh.getDate()} ${ARABIC_MONTHS[riyadh.getMonth()]}`
+  const parts = getRiyadhParts(new Date(deadline.getTime() - 1000))
+  return `${parts.day} ${ARABIC_MONTHS[parts.month]}`
 }
 
 function buildCountdown(deadline: Date, nowMs = Date.now()): GiftCountdown {
@@ -62,31 +70,18 @@ function buildCountdown(deadline: Date, nowMs = Date.now()): GiftCountdown {
   }
 }
 
-/** Stable 3-day deadline per browser so the timer does not reset on every refresh. */
+/**
+ * End of the current Saudi Arabia calendar day (next midnight Asia/Riyadh).
+ * When that hits, the next tick starts a fresh 24h window automatically.
+ */
 export function getMulleinGiftDeadline(now = new Date()): Date {
-  if (typeof window === 'undefined') {
-    return new Date(now.getTime() + GIFT_WINDOW_MS)
+  const { year, month, day } = getRiyadhParts(now)
+  const nextMidnightUtcMs = Date.UTC(year, month, day + 1, 0, 0, 0) - RIYADH_OFFSET_MS
+  // Exact midnight: jump to the following day's end so the timer shows a full 24h again.
+  if (nextMidnightUtcMs <= now.getTime()) {
+    return new Date(Date.UTC(year, month, day + 2, 0, 0, 0) - RIYADH_OFFSET_MS)
   }
-
-  try {
-    const raw = localStorage.getItem(GIFT_DEADLINE_STORAGE_KEY)
-    if (raw) {
-      const existing = new Date(raw)
-      if (!Number.isNaN(existing.getTime()) && existing.getTime() > now.getTime()) {
-        return existing
-      }
-    }
-  } catch {
-    // localStorage unavailable
-  }
-
-  const deadline = new Date(now.getTime() + GIFT_WINDOW_MS)
-  try {
-    localStorage.setItem(GIFT_DEADLINE_STORAGE_KEY, deadline.toISOString())
-  } catch {
-    // localStorage unavailable
-  }
-  return deadline
+  return new Date(nextMidnightUtcMs)
 }
 
 export function getMulleinGiftCountdown(now = new Date()): GiftCountdown {
@@ -95,11 +90,11 @@ export function getMulleinGiftCountdown(now = new Date()): GiftCountdown {
 
 export function useMulleinGiftCountdown(): GiftCountdown {
   const [countdown, setCountdown] = useState<GiftCountdown>(() =>
-    buildCountdown(new Date(Date.now() + GIFT_WINDOW_MS)),
+    getMulleinGiftCountdown(),
   )
 
   useEffect(() => {
-    const tick = () => setCountdown(getMulleinGiftCountdown(riyadhNow()))
+    const tick = () => setCountdown(getMulleinGiftCountdown(new Date()))
     tick()
     const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)

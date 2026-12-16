@@ -389,9 +389,9 @@ function OfferCard({
                     dark ? 'text-gold/70' : 'text-amber-700/80',
                   )}
                 >
-                  عرض محدود 3 أيام فقط · باقي {giftCountdown.days}ي{' '}
+                  عرض اليوم فقط · باقي{' '}
                   {pad2(giftCountdown.hours)}:{pad2(giftCountdown.minutes)}:
-                  {pad2(giftCountdown.seconds)}
+                  {pad2(giftCountdown.seconds)} بتوقيت السعودية
                 </p>
               </div>
               <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
@@ -619,7 +619,7 @@ function OfferStockUrgency({
                     dark ? 'text-gold' : 'text-amber-900',
                   )}
                 >
-                  🎁 الهدية الغامضة لـ 3 أيام فقط
+                  🎁 الهدية الغامضة لـ 24 ساعة فقط
                 </p>
                 <p
                   className={cn(
@@ -627,7 +627,7 @@ function OfferStockUrgency({
                     dark ? 'text-gold/65' : 'text-amber-800/75',
                   )}
                 >
-                  ينتهي العرض يوم {giftCountdown.deadlineLabel} — اطلب قبل ما يخلص الوقت
+                  ينتهي اليوم {giftCountdown.deadlineLabel} منتصف الليل بتوقيت السعودية — ويعيد العد من جديد كل 24 ساعة
                 </p>
               </div>
             </div>
@@ -635,7 +635,6 @@ function OfferStockUrgency({
           </div>
 
           <div className="flex items-stretch gap-1.5 px-3 pb-3 pt-2.5 sm:gap-2 sm:px-3.5">
-            <CountdownCell value={pad2(giftCountdown.days)} label="يوم" dark={dark} />
             <CountdownCell value={pad2(giftCountdown.hours)} label="ساعة" dark={dark} />
             <CountdownCell value={pad2(giftCountdown.minutes)} label="دقيقة" dark={dark} />
             <CountdownCell value={pad2(giftCountdown.seconds)} label="ثانية" dark={dark} />
