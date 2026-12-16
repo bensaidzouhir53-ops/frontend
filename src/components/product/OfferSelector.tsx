@@ -389,9 +389,9 @@ function OfferCard({
                     dark ? 'text-gold/70' : 'text-amber-700/80',
                   )}
                 >
-                  عرض اليوم فقط · باقي{' '}
+                  آخر ساعات للهدية · باقي{' '}
                   {pad2(giftCountdown.hours)}:{pad2(giftCountdown.minutes)}:
-                  {pad2(giftCountdown.seconds)} بتوقيت السعودية
+                  {pad2(giftCountdown.seconds)}
                 </p>
               </div>
               <Sparkles className={cn('h-3.5 w-3.5 shrink-0', dark ? 'text-gold/60' : 'text-teal/50')} />
@@ -619,7 +619,7 @@ function OfferStockUrgency({
                     dark ? 'text-gold' : 'text-amber-900',
                   )}
                 >
-                  🎁 الهدية الغامضة لـ 24 ساعة فقط
+                  🎁 الهدية الغامضة بتنتهي الحين
                 </p>
                 <p
                   className={cn(
@@ -627,7 +627,7 @@ function OfferStockUrgency({
                     dark ? 'text-gold/65' : 'text-amber-800/75',
                   )}
                 >
-                  ينتهي اليوم {giftCountdown.deadlineLabel} منتصف الليل بتوقيت السعودية — ويعيد العد من جديد كل 24 ساعة
+                  الهدية الغامضة محدودة — اطلب قبل ما يخلص الوقت
                 </p>
               </div>
             </div>
@@ -648,7 +648,7 @@ function OfferStockUrgency({
                 : 'border-amber-200/80 text-amber-800',
             )}
           >
-            بعدها الصندوق الغامض ما ينضاف مع الطلب
+            إذا انتهى الوقت، الصندوق الغامض يختفي من طلبك
           </p>
         </div>
       )}
