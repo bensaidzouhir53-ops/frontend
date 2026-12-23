@@ -386,7 +386,7 @@ function OfferCard({
                 <p
                   className={cn(
                     'text-[9px] font-bold sm:text-[10px]',
-                    dark ? 'text-gold/70' : 'text-amber-700/80',
+                    dark ? 'text-[#F3C7C7]' : 'text-[#9B1C1C]',
                   )}
                 >
                   آخر ساعات للهدية · باقي{' '}
@@ -512,33 +512,16 @@ function FreeShippingBanner({ productSlug, dark = false }: { productSlug: string
 function CountdownCell({
   value,
   label,
-  dark,
 }: {
   value: string
   label: string
-  dark?: boolean
 }) {
   return (
-    <div
-      className={cn(
-        'flex min-w-[52px] flex-1 flex-col items-center rounded-xl px-1.5 py-2 sm:min-w-[58px]',
-        dark ? 'bg-black/35 ring-1 ring-gold/25' : 'bg-white shadow-sm ring-1 ring-amber-200/80',
-      )}
-    >
-      <span
-        className={cn(
-          'text-lg font-black tabular-nums leading-none tracking-tight sm:text-xl',
-          dark ? 'text-gold' : 'text-amber-700',
-        )}
-      >
+    <div className="flex min-w-[58px] flex-1 flex-col items-center rounded-xl bg-[#6F1417] px-1.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_rgba(111,20,23,0.28)] ring-1 ring-white/10 sm:min-w-[64px] sm:py-3">
+      <span className="text-[22px] font-black tabular-nums leading-none tracking-tight text-white sm:text-2xl">
         {value}
       </span>
-      <span
-        className={cn(
-          'mt-1 text-[9px] font-extrabold uppercase tracking-wide sm:text-[10px]',
-          dark ? 'text-gold/65' : 'text-amber-700/70',
-        )}
-      >
+      <span className="mt-1.5 text-[9px] font-extrabold tracking-wide text-[#F6D2D2] sm:text-[10px]">
         {label}
       </span>
     </div>
@@ -584,70 +567,38 @@ function OfferStockUrgency({
         </span>
       </div>
 
-      {/* Mullein gift — upgraded 3-day scarcity timer */}
+      {/* Mullein gift — premium red scarcity timer */}
       {showMulleinGiftTimer && (
         <div
-          className={cn(
-            'overflow-hidden rounded-2xl border',
-            dark
-              ? 'border-gold/35 bg-gradient-to-l from-gold/15 via-gold/8 to-transparent'
-              : 'border-amber-300/80 bg-gradient-to-l from-amber-50 via-orange-50/80 to-white shadow-[0_8px_24px_rgba(180,83,9,0.12)]',
-          )}
+          className="overflow-hidden rounded-2xl border border-[#B0282B]/40 bg-gradient-to-b from-[#FFF7F6] via-white to-[#FFF1F0] shadow-[0_10px_28px_rgba(176,40,43,0.2)]"
           role="timer"
           aria-live="polite"
           aria-label="العد التنازلي لهدية قطرات المولين"
         >
-          <div
-            className={cn(
-              'flex items-center justify-between gap-2 px-3 py-2.5 sm:px-3.5',
-              dark ? 'bg-gold/10' : 'bg-amber-100/70',
-            )}
-          >
+          <div className="flex items-center justify-between gap-2 bg-gradient-to-l from-[#7A171A] via-[#B0282B] to-[#C43337] px-3 py-3 sm:px-3.5">
             <div className="flex min-w-0 items-center gap-2">
-              <div
-                className={cn(
-                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                  dark ? 'bg-gold/20' : 'bg-amber-200/80',
-                )}
-              >
-                <Timer className={cn('h-5 w-5', dark ? 'text-gold' : 'text-amber-700')} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                <Timer className="h-5 w-5 text-white" />
               </div>
               <div className="min-w-0">
-                <p
-                  className={cn(
-                    'text-[12px] font-black leading-tight sm:text-[13px]',
-                    dark ? 'text-gold' : 'text-amber-900',
-                  )}
-                >
+                <p className="text-[12px] font-black leading-tight text-white sm:text-[13px]">
                   🎁 الهدية الغامضة بتنتهي الحين
                 </p>
-                <p
-                  className={cn(
-                    'text-[10px] font-bold sm:text-[11px]',
-                    dark ? 'text-gold/65' : 'text-amber-800/75',
-                  )}
-                >
+                <p className="text-[10px] font-bold text-[#F8D4D4] sm:text-[11px]">
                   الهدية الغامضة محدودة — اطلب قبل ما يخلص الوقت
                 </p>
               </div>
             </div>
-            <Flame className={cn('h-5 w-5 shrink-0 animate-pulse', dark ? 'text-gold' : 'text-amber-500')} />
+            <Flame className="h-5 w-5 shrink-0 animate-pulse text-[#FFD4D4]" />
           </div>
 
-          <div className="flex items-stretch gap-1.5 px-3 pb-3 pt-2.5 sm:gap-2 sm:px-3.5">
-            <CountdownCell value={pad2(giftCountdown.hours)} label="ساعة" dark={dark} />
-            <CountdownCell value={pad2(giftCountdown.minutes)} label="دقيقة" dark={dark} />
-            <CountdownCell value={pad2(giftCountdown.seconds)} label="ثانية" dark={dark} />
+          <div className="flex items-stretch gap-1.5 px-3 pb-3 pt-3 sm:gap-2 sm:px-3.5">
+            <CountdownCell value={pad2(giftCountdown.hours)} label="ساعة" />
+            <CountdownCell value={pad2(giftCountdown.minutes)} label="دقيقة" />
+            <CountdownCell value={pad2(giftCountdown.seconds)} label="ثانية" />
           </div>
 
-          <p
-            className={cn(
-              'border-t px-3 py-2 text-center text-[10px] font-extrabold sm:text-[11px]',
-              dark
-                ? 'border-gold/20 text-gold/80'
-                : 'border-amber-200/80 text-amber-800',
-            )}
-          >
+          <p className="border-t border-[#B0282B]/15 bg-[#B0282B]/[0.06] px-3 py-2 text-center text-[10px] font-extrabold text-[#8B1E22] sm:text-[11px]">
             إذا انتهى الوقت، الصندوق الغامض يختفي من طلبك
           </p>
         </div>
