@@ -288,7 +288,7 @@ export const MOLIEN_DROPS_OFFERS: Offer[] = HERBAL_LUNG_SPRAY_OFFERS.map((offer,
         savings: 89,
         percentOff: 24,
         giftCount: 1,
-        giftLabel: '🎁 صندوق غامض مجاناً',
+        giftLabel: '🎁 صندوق غامض مجاناً — قيمته 149 ريال',
         cardSubtitle:
           'علبتان + صندوق مفاجأة هدية مجانية. شهرين يثبّتون فيهم النتيجة: البلغم يقل، الصدر ينشرح، والكتمة ما ترجع.',
       }
@@ -298,7 +298,7 @@ export const MOLIEN_DROPS_OFFERS: Offer[] = HERBAL_LUNG_SPRAY_OFFERS.map((offer,
         savings: 188,
         percentOff: 33,
         giftCount: 2,
-        giftLabel: '🎁 صندوقان غامضان مجاناً',
+        giftLabel: '🎁 صندوقان غامضان مجاناً — قيمتهما 229 ريال',
         cardSubtitle:
           '3 علب + صندوقان هدية مجانيان. أقل سعر للعبوة (126 ر.س). اللي يكملون الكورس الكامل يودّعون الكتمة والبلغم للأبد.',
       }

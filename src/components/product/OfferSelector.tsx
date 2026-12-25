@@ -9,7 +9,11 @@ import {
   getMaxOfferSavings,
   isMolienDropsProduct,
 } from '@/lib/products'
-import { pad2, useMulleinGiftCountdown } from '@/lib/giftCampaign'
+import {
+  getMulleinGiftValueSar,
+  pad2,
+  useMulleinGiftCountdown,
+} from '@/lib/giftCampaign'
 import QuickOrderForm from '@/components/product/QuickOrderForm'
 import { cn } from '@/lib/utils'
 
@@ -385,6 +389,15 @@ function OfferCard({
                 </p>
                 <p
                   className={cn(
+                    'text-[10px] font-extrabold leading-tight sm:text-[11px]',
+                    dark ? 'text-white' : 'text-[#8B1E22]',
+                  )}
+                >
+                  {offer.giftCount === 2 ? 'قيمتهما' : 'قيمتها'}{' '}
+                  {getMulleinGiftValueSar(offer.giftCount)} ريال سعودي — فرصة لا تتجاهلها
+                </p>
+                <p
+                  className={cn(
                     'text-[9px] font-bold sm:text-[10px]',
                     dark ? 'text-[#F3C7C7]' : 'text-[#9B1C1C]',
                   )}
@@ -532,12 +545,15 @@ function OfferStockUrgency({
   productSlug,
   dark = false,
   giftCountdown,
+  giftCount,
 }: {
   productSlug: string
   dark?: boolean
   giftCountdown: ReturnType<typeof useMulleinGiftCountdown>
+  giftCount?: number
 }) {
   const showMulleinGiftTimer = isMolienDropsProduct(productSlug) && !giftCountdown.isExpired
+  const giftValue = getMulleinGiftValueSar(giftCount)
 
   return (
     <div className="mt-3 space-y-2.5">
@@ -585,7 +601,7 @@ function OfferStockUrgency({
                   🎁 الهدية الغامضة بتنتهي الحين
                 </p>
                 <p className="text-[10px] font-bold text-[#F8D4D4] sm:text-[11px]">
-                  الهدية الغامضة محدودة — اطلب قبل ما يخلص الوقت
+                  {(giftCount ?? 0) >= 2 ? 'قيمتهما' : 'قيمتها'} {giftValue} ريال سعودي — فرصة لا تتجاهلها
                 </p>
               </div>
             </div>
@@ -650,6 +666,7 @@ export default function OfferSelector({ product, className, dark = false }: Offe
           productSlug={product.slug}
           dark={dark}
           giftCountdown={giftCountdown}
+          giftCount={selected.giftCount}
         />
       </div>
 

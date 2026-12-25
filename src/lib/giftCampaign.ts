@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react'
 
 /** Mystery gift window: one Saudi calendar day, then restarts at next Riyadh midnight. */
 export const GIFT_WINDOW_HOURS = 24
+/** Shown gift value so customers see what they would miss. */
+export const MULLEIN_GIFT_VALUE_ONE_SAR = 149
+export const MULLEIN_GIFT_VALUE_TWO_SAR = 229
+
+export function getMulleinGiftValueSar(giftCount?: number): number {
+  return (giftCount ?? 0) >= 2 ? MULLEIN_GIFT_VALUE_TWO_SAR : MULLEIN_GIFT_VALUE_ONE_SAR
+}
 /** Saudi Arabia has no DST — always UTC+3. */
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000
 
