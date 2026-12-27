@@ -863,30 +863,25 @@ export default function AdminDashboardPage() {
 
         {activeTab === 'overview' && summary && metrics && (
           <>
-            <div className="mb-6 flex justify-center">
-              <div className="relative flex h-48 w-48 items-center justify-center sm:h-52 sm:w-52">
-                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/15" />
-                <span className="absolute inset-2 rounded-full border border-emerald-300/25" />
-                <span className="absolute inset-5 rounded-full border border-emerald-200/20" />
-                <div className="relative flex h-36 w-36 flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_20%,rgba(110,231,183,0.38),rgba(6,78,59,0.92)_58%,rgba(2,44,34,0.96))] shadow-[0_0_42px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/55 sm:h-40 sm:w-40">
-                  <span className="mb-1 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-emerald-100">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div className="relative overflow-hidden rounded-[1.5rem] border border-emerald-400/35 bg-gradient-to-br from-emerald-500/20 via-white/[0.06] to-transparent p-5 shadow-lg shadow-emerald-950/30 backdrop-blur-sm">
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-200 ring-1 ring-emerald-300/30">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-80" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-200" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
                     </span>
                     Live
                   </span>
-                  <p className="text-5xl font-black tabular-nums leading-none text-white">
-                    {formatNumber(liveVisitors?.live_visitors ?? 0)}
-                  </p>
-                  <p className="mt-1.5 text-xs font-bold tracking-wide text-emerald-100/85">
-                    visitors
-                  </p>
                 </div>
+                <p className="text-sm font-bold text-emerald-100/70">Live visitors</p>
+                <p className="mt-1 text-3xl font-extrabold text-white">
+                  {formatNumber(liveVisitors?.live_visitors ?? 0)}
+                </p>
               </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <KpiCard
                 icon={TrendingUp}
                 label="Revenue (all)"
