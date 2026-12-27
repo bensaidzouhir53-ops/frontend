@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Tajawal } from 'next/font/google'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import LivePresenceTracker from '@/components/shared/LivePresenceTracker'
 import PixelInit from '@/components/shared/PixelInit'
 import PixelScripts from '@/components/shared/PixelScripts'
 import MetaPixel from '@/components/shared/MetaPixel'
@@ -104,6 +105,7 @@ export default async function RootLayout({
         <main>{children}</main>
         <Footer />
         <PixelInit config={pixelConfig} />
+        <LivePresenceTracker />
         <ClientLazyModals />
       </body>
     </html>

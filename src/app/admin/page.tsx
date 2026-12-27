@@ -121,6 +121,12 @@ type OrderDetail = OrderSummary & {
   updated_at: string
 }
 
+type LiveVisitorsResponse = {
+  live_visitors: number
+  live_sessions: number
+  window_seconds: number
+}
+
 type MetricsResponse = {
   range: { from: string; to: string }
   summary: MetricSummary
@@ -232,6 +238,7 @@ export default function AdminDashboardPage() {
   const [toDate, setToDate] = useState(todayIso())
   const [activeTab, setActiveTab] = useState<'overview' | 'orders'>('overview')
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null)
+  const [liveVisitors, setLiveVisitors] = useState<LiveVisitorsResponse | null>(null)
   const [orders, setOrders] = useState<OrderSummary[]>([])
   const [ordersTotal, setOrdersTotal] = useState(0)
   const [ordersHasMore, setOrdersHasMore] = useState(false)
@@ -494,6 +501,31 @@ export default function AdminDashboardPage() {
       window.clearInterval(intervalId)
     }
   }, [auth, adminFetch, handleNewOrders])
+
+  useEffect(() => {
+    if (!auth) return
+
+    let cancelled = false
+
+    const pollLiveVisitors = async () => {
+      try {
+        const data = await adminFetch<LiveVisitorsResponse>('/api/admin/live-visitors')
+        if (!cancelled) setLiveVisitors(data)
+      } catch {
+        // Keep the last live count if a poll fails.
+      }
+    }
+
+    void pollLiveVisitors()
+    const intervalId = window.setInterval(() => {
+      void pollLiveVisitors()
+    }, 4000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [auth, adminFetch])
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -831,6 +863,30 @@ export default function AdminDashboardPage() {
 
         {activeTab === 'overview' && summary && metrics && (
           <>
+            <div className="mb-4 rounded-[1.5rem] border border-emerald-400/30 bg-emerald-500/10 p-5 shadow-lg shadow-black/20">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40">
+                    <Users className="h-6 w-6" />
+                    <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-emerald-200/80">Live visitors now</p>
+                    <p className="text-4xl font-extrabold text-white">
+                      {formatNumber(liveVisitors?.live_visitors ?? 0)}
+                    </p>
+                  </div>
+                </div>
+                <p className="max-w-md text-sm font-bold text-white/55">
+                  Counts only people currently on the store. If someone leaves or closes the
+                  tab, they drop off this number.
+                </p>
+              </div>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <KpiCard
                 icon={TrendingUp}
