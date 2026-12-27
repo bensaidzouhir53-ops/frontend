@@ -863,27 +863,26 @@ export default function AdminDashboardPage() {
 
         {activeTab === 'overview' && summary && metrics && (
           <>
-            <div className="mb-4 rounded-[1.5rem] border border-emerald-400/30 bg-emerald-500/10 p-5 shadow-lg shadow-black/20">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40">
-                    <Users className="h-6 w-6" />
-                    <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
+            <div className="mb-6 flex justify-center">
+              <div className="relative flex h-48 w-48 items-center justify-center sm:h-52 sm:w-52">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/15" />
+                <span className="absolute inset-2 rounded-full border border-emerald-300/25" />
+                <span className="absolute inset-5 rounded-full border border-emerald-200/20" />
+                <div className="relative flex h-36 w-36 flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_20%,rgba(110,231,183,0.38),rgba(6,78,59,0.92)_58%,rgba(2,44,34,0.96))] shadow-[0_0_42px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/55 sm:h-40 sm:w-40">
+                  <span className="mb-1 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-emerald-100">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-80" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-200" />
                     </span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-emerald-200/80">Live visitors now</p>
-                    <p className="text-4xl font-extrabold text-white">
-                      {formatNumber(liveVisitors?.live_visitors ?? 0)}
-                    </p>
-                  </div>
+                    Live
+                  </span>
+                  <p className="text-5xl font-black tabular-nums leading-none text-white">
+                    {formatNumber(liveVisitors?.live_visitors ?? 0)}
+                  </p>
+                  <p className="mt-1.5 text-xs font-bold tracking-wide text-emerald-100/85">
+                    visitors
+                  </p>
                 </div>
-                <p className="max-w-md text-sm font-bold text-white/55">
-                  Counts only people currently on the store. If someone leaves or closes the
-                  tab, they drop off this number.
-                </p>
               </div>
             </div>
 
